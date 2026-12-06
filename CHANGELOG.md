@@ -2,7 +2,7 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
-## [Unreleased]
+## [0.4.0] - 2026-12-06
 
 ### Added
 
