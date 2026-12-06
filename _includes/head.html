@@ -5,6 +5,12 @@
   {% seo %}
   {% if page.noindex or page.layout == "archive" %}<meta name="robots" content="noindex">{% endif %}
   <link rel="stylesheet" href="{{ '/assets/css/theme.css' | relative_url }}">
+  {%- include lcars_enabled.html -%}
+  {%- if flow_lcars_on %}
+  <link rel="preload" href="{{ '/assets/fonts/antonio-400-700.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ '/assets/css/lcars.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/lcars-skin.css' | relative_url }}">
+  {%- endif %}
   {% if favicon_path and site.flow.favicon_enabled != false %}<link rel="icon" href="{{ favicon_path | relative_url | escape }}">{% endif %}
   {% include head_custom.html %}
 </head>

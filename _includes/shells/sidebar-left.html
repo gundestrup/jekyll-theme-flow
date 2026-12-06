@@ -1,5 +1,7 @@
+{%- include lcars_enabled.html -%}
+{%- if flow_lcars_on %}{% include lcars_header.html %}{% endif -%}
 <div class="columns is-gapless m-0 flow-shell" x-data="{ menu: false }">
-  <aside class="column is-narrow flow-sidebar has-background-light" :class="{ 'is-hidden-mobile': !menu }" @click.outside="menu = false">
+  <aside class="column is-narrow flow-sidebar has-background-light is-hidden-mobile" :class="{ 'is-hidden-mobile': !menu }" @click.outside="menu = false">
     {% include sidebar.html %}
   </aside>
   <div class="column">
@@ -17,6 +19,7 @@
     <main class="section" id="main-content">
       <div class="content">
         {% include breadcrumbs.html %}
+        {% include title_heading.html %}
         {{ content }}
       </div>
       {% include children_toc.html %}

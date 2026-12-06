@@ -15,8 +15,9 @@ Gem::Specification.new do |spec|
   spec.description   = <<~DESC
     == Bulma + Alpine.js Jekyll theme
 
-    Switchable standard layouts, bundling jekyll-client-search,
-    jekyll-icon-flow, jekyll-seo-tag and jekyll-sitemap.
+    Switchable standard layouts with an optional LCARS skin, bundling
+    jekyll-client-search, jekyll-icon-flow, jekyll-seo-tag and
+    jekyll-sitemap.
   DESC
   spec.homepage      = "https://github.com/gundestrup/jekyll-theme-flow"
   spec.license       = "AGPL-3.0-or-later"
@@ -29,7 +30,8 @@ Gem::Specification.new do |spec|
   spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
 
   spec.files = Dir["assets/**/*", "lib/**/*", "_includes/**/*", "_layouts/**/*", "_sass/**/*",
-                   "CHANGELOG.md", "LICENSE.txt", "README.md"].select { |path| File.file?(path) }
+                   "purgecss.config.js", "CHANGELOG.md", "LICENSE.txt", "README.md"]
+               .select { |path| File.file?(path) }
 
   spec.required_ruby_version = ">= 3.3"
 

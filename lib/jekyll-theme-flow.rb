@@ -4,6 +4,7 @@ require "jekyll"
 require "jekyll-seo-tag"
 require "jekyll-sitemap"
 require "jekyll/theme_flow/nav_generator"
+require "jekyll/theme_flow/purgecss"
 require "jekyll/theme_flow/version"
 
 # Plugin side of the theme. Layouts/includes work via
@@ -24,6 +25,17 @@ require "jekyll/theme_flow/version"
 Jekyll::Hooks.register :site, :after_init do |site|
   sass = (site.config["sass"] ||= {})
   sass["quiet_deps"] = true unless sass.key?("quiet_deps")
+
+  flow = site.config["flow"] || {}
+  if flow["lcars"]
+    if flow["theme"] == "light"
+      Jekyll.logger.warn "ThemeFlow:", "flow.lcars is on but flow.theme is 'light' — " \
+                                       "the LCARS skin is disabled (light opts out)"
+    elsif flow["layout"] && flow["layout"] != "sidebar-left"
+      Jekyll.logger.warn "ThemeFlow:", "flow.lcars auto-selects the sidebar-left shell — " \
+                                       "ignoring flow.layout '#{flow['layout']}'"
+    end
+  end
 
   next unless site.config.dig("flow", "sitemap") == false
 

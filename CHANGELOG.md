@@ -4,10 +4,125 @@
 
 ## [Unreleased]
 
+### Added
+
+- `flow.title_heading` (site-wide) / `title_heading:` (per page or nested
+  layout front matter) renders `page.title` as `<h1 class="title">`
+  between breadcrumbs and content in all four shells — for content that
+  carries its title in front matter rather than a markdown heading
+  (CMS/Joomla migrations). Layout-level values reach the include via
+  `layout.*`, which Jekyll accumulates inner→outer while rendering the
+  layout chain; `archive-index`, `search` and `blog` opt out this way
+  because they render their own `<h1>`.
+- `layout: blog` — paginated post listing for jekyll-paginate-v3 using
+  the native payload (`paginator.items`, `paginator.trail` with
+  `num`/`page`/`current`, `paginator.previous|next` index
+  references); uses heading-level-two post titles and text-only excerpts,
+  and falls back to a plain `site.posts` list when no paginator is present.
+- Published documents from output-enabled non-post collections join the
+  nav tree like just-the-docs collections: `NavGenerator` scans
+  `site.pages` plus publishable `collection.docs`; the Liquid fallback
+  scans `site.html_pages` plus output-enabled collection docs.
+  Category/collection index pages can carry
+  `parent:`/`nav_order:`/`nav_exclude:`.
+- `_includes/post_list.html` + `flow.post_lists` site config — a
+  configurable teaser-card list (Joomla "featured articles"/"latest
+  news" module analog). Each entry takes `id`, `heading`, `source`
+  (`all`|`featured`|category path; `featured` selects posts with
+  `featured: true` front matter), `count`, `columns` (1–4 Bulma
+  spans), `excerpt_chars`, `thumbnail`, `more_url`/`more_label`.
+  Embedded via `{% include post_list.html id="..." %}`; inline include
+  params override the config entry. Thumbnails prefer `image:`/
+  `thumbnail:` front matter, then the first `<img>` in the post body.
+- `flow.lcars` — optional LCARS skin, a single switch: enabling it
+  auto-selects the `sidebar-left` shell site-wide (an explicit
+  `flow.layout` is overridden with a plugin warning; per-page
+  `flow_layout:` still wins) and implies `data-theme="dark"` when
+  `flow.theme` is unset or `auto`. Ships the vendored `lcars.css`
+  component library (MIT, bare-element rules stripped), a
+  `lcars-skin.css` layer (Okuda palette as `--lcars-*` props, dark-scheme
+  Bulma variable overrides, chrome and component styling) and the
+  Antonio display face. `lcars_header.html` emits the elbow/bar/title
+  chrome plus the top-level nav element row with an active-section
+  decorator cap; `sidebar_lcars.html` renders the current section's
+  subtree with per-section `--lcars-nav` colors. Chrome and the sidebar
+  column are pinned with `position: fixed` and the chrome is opaque —
+  no scrolled-content bleed-through (Bulma's `overflow-x` on `html`
+  breaks `position: sticky`, hence fixed + a reserved shell gutter).
+  `flow.theme: light` opts out completely. See README.LCARS.md.
+- `ThemeFlow::PurgeCSS` post-write hook + shipped `purgecss.config.js`
+  — strips unused Bulma selectors from the built stylesheet when a
+  pinned `purgecss@6.0.0` binary is available; paths follow Jekyll's
+  configured destination, and `purgecss.enabled`/`fail_on_error` gates it.
+
 ### Changed
 
-- Dev-tooling bump: `rubocop` 1.92.2 → 1.92.3 (plus transitive `parser` 3.3.14.0, `prism` 2.1.0, `rubocop-ast` 1.53.0, `regexp_parser` 2.13.4).
+- Dev-tooling bumps: `rubocop` 1.92.2 → 1.92.3 (plus transitive
+  `parser` 3.3.14.0, `prism` 2.1.0, `rubocop-ast` 1.53.0, and
+  `regexp_parser` 2.13.4), then `rubocop` 1.92.3 → 1.93.0 and
+  `rubocop-ast` 1.53.0 → 1.54.0.
+- Integration dependency bump: `jekyll-client-search` 0.5.1 → 0.5.2.
 - Development Ruby pin bumped to 3.4.13 (CVE-2026-132825); `ruby/setup-ruby` bumped to v1.343.0.
+
+### Fixed
+
+- PurgeCSS now gets the actual Jekyll destination instead of assuming
+  `_site`; its CLI version is pinned for repeatable builds. The shipped
+  config only processes `assets/css/*.css` so CSS in other directories
+  is not copied to unrelated paths.
+- `post_list.html` now scopes multi-segment category sources to the full
+  category path, preserves excerpt text as escaped text, and uses
+  contextual links/heading semantics for cards. Featured lists honor
+  migrated `featured_order` values, then show unranked featured posts.
+  Descriptions take priority over body excerpts, which are converted from
+  Markdown before rendering as text — the trailing escape was dropped
+  because `markdownify` already encodes entities (`&` previously showed
+  as literal `&amp;`). Unknown list IDs render nothing rather than
+  unexpectedly falling back to all posts.
+- `blog` now gives each "Read more" link an article-specific accessible
+  label.
+
+- `NavGenerator#nav_pages` scanned `site.documents`, which merges
+  `collection.files` — `Jekyll::StaticFile` responds to neither
+  `collection` nor `output_ext`, so any static file inside a collection
+  directory crashed the build. Now iterates `collection.docs` per
+  non-post collection.
+- A node whose `parent:` equals a same-titled ancestor's title (e.g. a
+  subcategory named like its parent category) previously expanded itself
+  until `MAX_DEPTH`; `node_for` now rejects the node from its own
+  children. The Liquid fallbacks got the equivalent guard
+  (`k.url != p.url`), which also keeps `nav_tree` from recursing
+  forever for direct self-links; `nav_tree` also enforces the same
+  maximum depth as the Ruby generator to stop longer parent cycles.
+- `NavGenerator` now uses Jekyll's HTML extension set when selecting pages
+  and collection docs, preserving `.htm`/`.xhtml` pages as well as `.html`.
+- The Liquid fallbacks excluded posts with
+  `p.collection.label != 'posts'`, but `DocumentDrop#collection` already
+  returns the label string — `.label` on it is `nil`, so the filter was
+  inert and posts leaked into the nav pool (every post became a navbar
+  root for `theme:`-only consumers or `flow.nav_cache: false`). They now
+  build their pool from output-enabled non-post collections and honor
+  Jekyll's `published`/future rules; collection static files are not
+  considered as pages.
+- The current page in `blog` pagination used an anchor without `href`;
+  it now renders as a non-link `<span>` with `aria-current="page"`.
+- `blog` used Liquid's `default` filter for `paginator.items`; an empty
+  array was treated as missing and replaced with all `site.posts`.
+  It now falls back only when the paginator items payload is `nil`.
+- A rendered blog excerpt could contain its own `<h1>`, creating a
+  second top-level heading inside a listing. Blog card titles are `<h2>`
+  and excerpts are text-only now.
+- `nav_tree` auto-opened ancestors only via `page.parent`/
+  `page.grand_parent` front matter, so on pages nested deeper than two
+  levels the active item stayed buried inside collapsed groups. Ancestor
+  detection now uses URL-prefix matching (`page.url` starts-with
+  `p.url`, `/` excluded), which marks and opens the trail at any depth
+  and works for posts whose ancestors are category URLs.
+- `NavGenerator#node_for` attached children by `parent:` title under
+  *every* same-titled node, so a subtree rendered once per matching
+  parent (e.g. a subcategory named like its section duplicated the
+  section's children). A claimed set now lets the first node in tree
+  order own each child; same-title cycles also terminate earlier.
 
 ## [0.3.2] - 2026-11-10
 

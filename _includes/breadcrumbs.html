@@ -7,10 +7,22 @@
 {%- if site.flow.breadcrumbs != false and page.breadcrumbs != false and page.parent -%}
 {%- assign crumbs = "" | split: "" -%}
 {%- assign crumb_title = page.parent -%}
+{%- assign crumb_pool = nil -%}
 {%- for i in (1..8) -%}
   {%- assign ancestor = site.data.flow_nav.index[crumb_title] -%}
   {%- if ancestor == nil -%}
-    {%- assign ancestor = site.html_pages | where: "title", crumb_title | first -%}
+    {%- if crumb_pool == nil -%}
+      {%- assign crumb_pool = site.html_pages -%}
+      {%- for collection in site.collections -%}
+        {%- if collection.label != "posts" and collection.output -%}
+          {%- assign nav_docs = collection.docs
+            | where_exp: "d", "site.unpublished or d.published != false"
+            | where_exp: "d", "site.future or d.date <= site.time" -%}
+          {%- assign crumb_pool = crumb_pool | concat: nav_docs -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- assign ancestor = crumb_pool | where: "title", crumb_title | first -%}
   {%- endif -%}
   {%- if ancestor -%}
     {%- assign crumbs = crumbs | unshift: ancestor -%}

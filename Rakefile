@@ -56,10 +56,15 @@ task :package do
   file = Gem::Package.build(spec)
   contents = Gem::Package.new(file).contents
   required = %w[LICENSE.txt README.md CHANGELOG.md lib/jekyll-theme-flow.rb
-                _layouts/default.html _layouts/search.html
+                _layouts/default.html _layouts/search.html _layouts/blog.html
                 _layouts/archive.html _layouts/archive-index.html _includes/archive_versions.html
-                _includes/search_slot.html _sass/flow.scss assets/css/theme.scss
-                assets/js/alpine.min.js]
+                _includes/search_slot.html _includes/title_heading.html _includes/post_list.html
+                _includes/lcars_enabled.html _includes/lcars_header.html
+                _includes/sidebar_lcars.html
+                lib/jekyll/theme_flow/purgecss.rb purgecss.config.js
+                _sass/flow.scss assets/css/theme.scss
+                assets/css/lcars.css assets/css/lcars-skin.css
+                assets/fonts/antonio-400-700.woff2 assets/js/alpine.min.js]
   abort "Gem missing: #{(required - contents).join(', ')}" unless (required - contents).empty?
   demo_pages = contents.grep(/\.md\z/) - %w[README.md CHANGELOG.md]
   abort "Demo pages must not ship in a theme gem: #{demo_pages.join(', ')}" unless demo_pages.empty?

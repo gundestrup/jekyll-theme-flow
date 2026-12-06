@@ -1,0 +1,526 @@
+/* jekyll-theme-flow LCARS skin layer — used when flow.lcars is enabled
+   (sidebar-left shell). Palette = canonical Okuda hexes; all chrome/skin
+   selectors are scoped to html[data-theme="dark"]. See README.LCARS.md. */
+
+/* Antonio variable font - condensed caps face used for LCARS chrome
+   (titles, nav, buttons, tags). The body font stays the site's own. */
+@font-face {
+    font-family: "Antonio";
+    font-style: normal;
+    font-display: optional;
+    font-weight: 100 700;
+    src: url("../fonts/antonio-400-700.woff2") format("woff2");
+}
+
+/* ─── LCARS palette (joernweissenborn/lcars, exact hex values) ──────────── */
+:root {
+    --lcars-pale-canary: #ff9;
+    --lcars-golden-tanoi: #fc6;
+    --lcars-neon-carrot: #f93;
+    --lcars-orange-peel: #f90;
+    --lcars-atomic-tangerine: #f96;
+    --lcars-anakiwa: #9cf;
+    --lcars-periwinkle: #cdf;
+    --lcars-blue-bell: #99c;
+    --lcars-danub: #68c;
+    --lcars-dodger-blue: #59f;
+    --lcars-mariner: #36c;
+    --lcars-bahama-blue: #069;
+    --lcars-navy-blue: #008;
+    --lcars-lilac: #c9c;
+    --lcars-melrose: #99f;
+    --lcars-hopbush: #c69;
+    --lcars-lavender-purple: #97a;
+    --lcars-chestnut-rose: #c66;
+    --lcars-red-damask: #d64;
+    --lcars-red-alert: #e10;
+    --lcars-husk: #ba5;
+    --lcars-sandy-brown: #e95;
+    --lcars-eggplant: #646;
+    --lcars-cosmic: #746;
+    --lcars-indigo: #45b;
+    --lcars-gray: #234;
+    --lcars-display: "Antonio", sans-serif;
+    --lcars-panel: #0d0d14;
+}
+
+/* ─── Base: black space, pastel text, energetic links ───────────────────── */
+html[data-theme="dark"] {
+    --bulma-body-background-color: #000;
+    --bulma-scheme-main: #000;
+    --bulma-scheme-main-bis: #08080f;
+    --bulma-scheme-main-ter: #101018;
+    --bulma-title-color: var(--lcars-periwinkle);
+    --bulma-subtitle-color: var(--lcars-blue-bell);
+    --bulma-link-text: var(--lcars-anakiwa);
+    --bulma-link-text-hover: var(--lcars-periwinkle);
+    --bulma-content-heading-color: var(--lcars-periwinkle);
+    --bulma-card-background-color: var(--lcars-panel);
+    --bulma-navbar-background-color: #000;
+    --bulma-navbar-item-color: var(--lcars-periwinkle);
+    --bulma-navbar-item-hover-color: var(--lcars-periwinkle);
+    --bulma-navbar-item-hover-background-color: var(--lcars-gray);
+    --bulma-navbar-dropdown-background-color: var(--lcars-panel);
+    --bulma-navbar-dropdown-border-l: 32;
+    --bulma-footer-background-color: #000;
+}
+
+/* Condensed Antonio on chrome and headings — the LCARS typeface signature.
+   Caps are restricted to chrome; content headings keep their casing. */
+.title, .subtitle, .navbar-brand .navbar-item, .navbar-link,
+.button, .tag, .card-header-title, .menu-label,
+.pagination-link, .pagination-next, .pagination-previous,
+.content h1, .content h2, .content h3, .content h4 {
+    font-family: var(--lcars-display);
+}
+
+.title, .subtitle, .navbar-brand .navbar-item, .navbar-link,
+.button, .tag, .card-header-title, .menu-label,
+.pagination-link, .pagination-next, .pagination-previous {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* ─── h1: lcars-bar motif — end-cap pill, title, trailing bar ───────────── */
+h1.title {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    font-weight: 600;
+}
+
+h1.title::before {
+    content: "";
+    flex: none;
+    width: 0.85em;
+    height: 1em;
+    border-radius: 0.6em 0 0 0.6em;
+    background: var(--lcars-orange-peel);
+}
+
+h1.title::after {
+    content: "";
+    flex: 1;
+    height: 0.32em;
+    border-radius: 0 0.6em 0.6em 0;
+    background: var(--lcars-orange-peel);
+}
+
+/* Sub-sections get a quiet pill prefix only. */
+h2.title::before, h3.title::before, .content h2::before, .content h3::before {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 0.85em;
+    margin-right: 0.4em;
+    border-radius: 0.6em;
+    background: var(--lcars-anakiwa);
+    vertical-align: baseline;
+}
+
+/* ─── LCARS chrome (real lcars.css components, fixed like the ref app) ─── */
+html[data-theme="dark"] .lcars-fixed-chrome {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50; /* above the base theme's off-canvas sidebar drawer (z 40) */
+    background: #000; /* opaque frame — scrolled content must not show
+                         through the gaps between the chrome elements */
+}
+
+html[data-theme="dark"] .lcars-fixed-chrome .lcars-title {
+    font-family: var(--lcars-display);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* Push the shell below the fixed header (4.5rem elbow row + 0.25rem gap
+   + 3rem element row + a hair of breathing room). */
+html[data-theme="dark"] .flow-shell {
+    padding-top: 8rem;
+}
+
+@media (max-width: 768px) {
+    html[data-theme="dark"] .flow-shell {
+        padding-top: 5rem; /* element row is hidden on mobile */
+    }
+}
+
+/* .lcars-row is inline-flex upstream; as stacked block rows in the fixed
+   chrome the inter-element whitespace would render a stray line-height
+   gap, so they are forced to block-level flex rows. */
+html[data-theme="dark"] .lcars-fixed-chrome .lcars-row {
+    display: flex;
+}
+
+/* Second chrome row: top-level nav as colored lcars-elements under the
+   bar. Row spacing is the canonical base unit (0.25rem). */
+html[data-theme="dark"] .lcars-nav-top {
+    margin-top: 0.25rem;
+}
+
+/* The stub continues the elbow stem: 7.5rem colored column + 2rem black
+   channel, so the first element starts flush with the sidebar column's
+   element edge (and the content column below). */
+html[data-theme="dark"] .lcars-nav-stub {
+    width: 7.5rem;
+    height: 3rem;
+    margin-right: 2rem;
+    flex: none;
+}
+
+/* Elements keep the canonical 7.5rem width but may shrink uniformly on
+   narrow viewports so the frame never overflows the viewport — equal
+   flex-basis keeps all buttons in the frame the same size. */
+html[data-theme="dark"] .lcars-nav-top > a {
+    flex: 0 1 7.5rem;
+    min-width: 0;
+}
+
+html[data-theme="dark"] .lcars-nav-top .lcars-element {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* The decorator is the canonical protruding cap (2rem, hanging 2.25rem
+   off the element's left). Its link gets the same clearance so the cap
+   floats in a black notch — in the channel for the first element, in a
+   gap for the rest — instead of overlapping the previous element.
+   overflow:hidden would clip it, so the decorated element opts out. */
+html[data-theme="dark"] .lcars-nav-top > a:has(.lcars-element-decorator) {
+    margin-left: 2.25rem;
+}
+
+html[data-theme="dark"] .lcars-nav-top > a:has(.lcars-element-decorator) .lcars-element {
+    overflow: visible;
+}
+
+/* The trailing bar is one fill + right-end element, but right-end clamps
+   max-width to the 1.5rem cap size so the fill can never grow — leaving a
+   detached nub after the last button. Unclamp it and match element height:
+   a full-height gold rail to the frame edge with a rounded cap. */
+html[data-theme="dark"] .lcars-nav-top .lcars-bar.horizontal {
+    height: 3rem;
+}
+
+html[data-theme="dark"] .lcars-nav-top .lcars-bar.horizontal.fill.right-end {
+    max-width: none;
+    border-top-right-radius: 1.5rem;
+    border-bottom-right-radius: 1.5rem;
+}
+
+/* ─── Sidebar = lcars-column: black column, stacked colored elements ────── */
+html[data-theme="dark"] .flow-sidebar {
+    background: #000 !important; /* beats Bulma's has-background-light utility */
+    width: 9.5rem;
+}
+
+/* Pinned element column. On desktop the column is fixed like the chrome
+   (Bulma's `overflow-x: hidden` on html breaks position: sticky anyway),
+   hanging from 8rem down — flush under the fixed frame. The gutter is
+   reserved on the shell since a fixed aside leaves the flow. */
+@media (min-width: 1024px) {
+    html[data-theme="dark"] .flow-shell {
+        padding-left: 9.5rem;
+    }
+
+    html[data-theme="dark"] .flow-sidebar {
+        position: fixed;
+        top: 8rem;
+        bottom: 0;
+        left: 0;
+        overflow-y: auto;
+    }
+}
+
+/* Base turns the column into a fixed off-canvas drawer below desktop —
+   hang it flush under whichever chrome is visible: the full 8rem frame
+   while the element row still shows (769–1023px), the elbow row alone
+   (4.5rem + 0.25rem gap) on mobile where the row is hidden. */
+@media (min-width: 769px) and (max-width: 1023px) {
+    html[data-theme="dark"] .flow-sidebar {
+        top: 8rem;
+    }
+}
+
+@media (max-width: 768px) {
+    html[data-theme="dark"] .flow-sidebar {
+        top: 4.75rem;
+    }
+}
+
+/* Canonical left-menu geometry: elements flush to the column's left edge
+   (7.5rem) + a 2rem black channel at the right that continues the
+   elbow's cutout. Beats the px-4 utility on the nav. */
+html[data-theme="dark"] .flow-sidebar .menu {
+    padding-left: 0 !important;
+    padding-right: 2rem !important;
+}
+
+/* The site title lives in the top bar; hide the sidebar's and the
+   mobile navbar's duplicates of it. */
+html[data-theme="dark"] .flow-sidebar > div.p-4,
+html[data-theme="dark"] .navbar.is-hidden-desktop .navbar-brand > .navbar-item {
+    display: none;
+}
+
+/* Top-level menu links = lcars-element bars, each its own section color.
+   Leaf items put <a> directly in <li>; parents wrap it in the flex row. */
+html[data-theme="dark"] .flow-sidebar .menu > .menu-list > li > a,
+html[data-theme="dark"] .flow-sidebar .menu > .menu-list > li > div > a {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: flex-end;
+    min-height: 3rem;
+    box-sizing: border-box;
+    background: var(--lcars-nav, var(--lcars-anakiwa));
+    color: #000;
+    padding: 0.45em 0.7em;
+    border-radius: 0;
+    font-family: var(--lcars-display);
+    font-weight: bold;
+    text-align: right; /* canonical lcars-element label position */
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+html[data-theme="dark"] .flow-sidebar .menu > .menu-list > li {
+    margin-bottom: 0.35em;
+}
+
+/* Toggle chevron = small black notch beside the element. */
+html[data-theme="dark"] .flow-sidebar .menu > .menu-list > li > div > button {
+    background: #000;
+    color: var(--lcars-nav, var(--lcars-periwinkle));
+    border: none;
+}
+
+/* Active element keeps its color, gains the golden decorator cap. */
+html[data-theme="dark"] .flow-sidebar .menu > .menu-list > li > a.is-active,
+html[data-theme="dark"] .flow-sidebar .menu > .menu-list > li > div > a.is-active {
+    background: linear-gradient(90deg,
+        var(--lcars-golden-tanoi) 0 0.7em,
+        #000 0.7em 0.85em,
+        var(--lcars-nav, var(--lcars-anakiwa)) 0.85em);
+    padding-left: 1.25em;
+}
+
+/* Sub-items: section-colored links on black, indented under the element. */
+html[data-theme="dark"] .flow-sidebar .menu-list .menu-list a {
+    color: var(--lcars-nav, var(--lcars-periwinkle));
+    font-family: var(--lcars-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+html[data-theme="dark"] .flow-sidebar .menu-list .menu-list a.is-active {
+    color: var(--lcars-golden-tanoi);
+}
+
+html[data-theme="dark"] .flow-sidebar .menu-list .menu-list a:hover {
+    color: var(--lcars-golden-tanoi);
+    background: #090703;
+}
+
+/* ─── Navbar: black bar, pastel caps links, active item as lcars-element ── */
+
+html[data-theme="dark"] .navbar .navbar-item,
+html[data-theme="dark"] .navbar .navbar-link {
+    font-family: var(--lcars-display);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* LCARS grammar: each element owns one color — its label shows the color,
+   and the active bar fills with that same color (black text). Decorator
+   cap stays golden-tanoi. */
+html[data-theme="dark"] .navbar-start > .navbar-item:nth-child(1) { --lcars-nav: var(--lcars-periwinkle); }
+html[data-theme="dark"] .navbar-start > .navbar-item:nth-child(2) { --lcars-nav: var(--lcars-anakiwa); }
+html[data-theme="dark"] .navbar-start > .navbar-item:nth-child(3) { --lcars-nav: var(--lcars-atomic-tangerine); }
+html[data-theme="dark"] .navbar-start > .navbar-item:nth-child(4) { --lcars-nav: var(--lcars-melrose); }
+html[data-theme="dark"] .navbar-start > .navbar-item:nth-child(5) { --lcars-nav: var(--lcars-orange-peel); }
+html[data-theme="dark"] .navbar-start > .navbar-item:nth-child(6) { --lcars-nav: var(--lcars-lilac); }
+
+html[data-theme="dark"] .navbar-start > a.navbar-item:not(.is-active),
+html[data-theme="dark"] .navbar-start > .navbar-item.has-dropdown > .navbar-link:not(.is-active) {
+    color: var(--lcars-nav, var(--lcars-periwinkle));
+}
+
+/* Active = lcars-element with decorator: golden cap + black notch + own
+   color as the body, black text (joernweissenborn/lcars element-decorator). */
+html[data-theme="dark"] .navbar .navbar-item.is-active,
+html[data-theme="dark"] .navbar .navbar-link.is-active {
+    background: linear-gradient(90deg,
+        var(--lcars-golden-tanoi) 0 0.75em,
+        #000 0.75em 0.9em,
+        var(--lcars-nav, var(--lcars-orange-peel)) 0.9em);
+    color: #000;
+    border-radius: 999px;
+    padding-left: 1.3em;
+}
+
+/* Hover = energetic golden highlight on near-black. */
+html[data-theme="dark"] .navbar .navbar-item:hover:not(.is-active),
+html[data-theme="dark"] .navbar .navbar-link:hover:not(.is-active) {
+    color: var(--lcars-golden-tanoi);
+    background-color: #090703;
+}
+
+/* Pressed element flashes hopbush, per the reference's :active color. */
+html[data-theme="dark"] .navbar .navbar-item.is-active:active,
+html[data-theme="dark"] .navbar .navbar-link.is-active:active {
+    background: var(--lcars-hopbush);
+}
+
+html[data-theme="dark"] .button:active {
+    background-color: var(--lcars-hopbush);
+    border-color: transparent;
+    color: #000;
+}
+
+/* Inputs inside navbar items keep normal text (caps would mangle typing). */
+html[data-theme="dark"] .navbar .navbar-item input,
+html[data-theme="dark"] .navbar .navbar-item .input {
+    font-family: var(--bulma-family-primary);
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+/* Per-section accents are assigned via --lcars-nav above (nth-child on
+   .navbar-start): Home periwinkle, Computer anakiwa, Family tangerine,
+   News melrose, Blog orange-peel, About lilac. */
+
+/* ─── Buttons & tags: rounded lcars-elements, pastel bg + black text ────── */
+.button {
+    border-radius: 999px;
+}
+
+html[data-theme="dark"] .button.is-primary {
+    background-color: var(--lcars-anakiwa);
+    border-color: transparent;
+    color: #000;
+}
+
+html[data-theme="dark"] .button.is-primary:hover {
+    background-color: var(--lcars-periwinkle);
+}
+
+.tag {
+    border-radius: 999px;
+    font-size: 0.72rem;
+}
+
+html[data-theme="dark"] .tag:not(.is-delete):not([class*="is-"]) {
+    background-color: var(--lcars-lilac);
+    color: #000;
+}
+
+/* ─── Cards: dark panels, cycling palette top edge ─────────────────────── */
+html[data-theme="dark"] .card {
+    border-top: 4px solid var(--card-accent, var(--lcars-anakiwa));
+    border-radius: 10px;
+}
+
+.columns.is-multiline > .column:nth-child(5n + 1) .card { --card-accent: var(--lcars-orange-peel); }
+.columns.is-multiline > .column:nth-child(5n + 2) .card { --card-accent: var(--lcars-atomic-tangerine); }
+.columns.is-multiline > .column:nth-child(5n + 3) .card { --card-accent: var(--lcars-anakiwa); }
+.columns.is-multiline > .column:nth-child(5n + 4) .card { --card-accent: var(--lcars-melrose); }
+.columns.is-multiline > .column:nth-child(5n + 5) .card { --card-accent: var(--lcars-lilac); }
+
+/* ─── Pagination pills ──────────────────────────────────────────────────── */
+.pagination-link, .pagination-next, .pagination-previous {
+    border-radius: 999px;
+}
+
+html[data-theme="dark"] .pagination-link.is-current {
+    background-color: var(--lcars-orange-peel);
+    border-color: transparent;
+    color: #000;
+}
+
+/* ─── Footer: decorated lcars-bar stripe across the top ────────────────── */
+.footer::before {
+    content: "";
+    display: block;
+    height: 6px;
+    margin-bottom: 1.5rem;
+    border-radius: 3px;
+    background: linear-gradient(90deg,
+        var(--lcars-orange-peel) 0 32%, transparent 32% 34%,
+        var(--lcars-atomic-tangerine) 34% 62%, transparent 62% 64%,
+        var(--lcars-anakiwa) 64% 88%, transparent 88% 90%,
+        var(--lcars-melrose) 90% 100%);
+}
+
+/* ─── Forms: dark fields, colored edges — LCARS control surfaces ───────── */
+html[data-theme="dark"] .input,
+html[data-theme="dark"] .textarea,
+html[data-theme="dark"] .select select {
+    background-color: var(--lcars-panel);
+    border-color: var(--lcars-cosmic);
+    color: var(--lcars-periwinkle);
+}
+
+html[data-theme="dark"] .input::placeholder,
+html[data-theme="dark"] .textarea::placeholder {
+    color: var(--lcars-lavender-purple);
+}
+
+html[data-theme="dark"] .input:focus,
+html[data-theme="dark"] .textarea:focus,
+html[data-theme="dark"] .select select:focus {
+    border-color: var(--lcars-anakiwa);
+    box-shadow: 0 0 0 0.125em rgba(153, 204, 255, 0.25);
+}
+
+/* {% search_form %} emits framework-agnostic markup — no Bulma classes.
+   Style it as a pill field + lcars-element button. */
+html[data-theme="dark"] #search-form input[type="search"] {
+    background: var(--lcars-panel);
+    border: 1px solid var(--lcars-cosmic);
+    border-radius: 999px;
+    color: var(--lcars-periwinkle);
+    padding: 0.45em 1em;
+    width: min(30rem, 100%);
+}
+
+html[data-theme="dark"] #search-form input[type="search"]::placeholder {
+    color: var(--lcars-lavender-purple);
+}
+
+html[data-theme="dark"] #search-form input[type="search"]:focus {
+    border-color: var(--lcars-anakiwa);
+    outline: none;
+    box-shadow: 0 0 0 0.125em rgba(153, 204, 255, 0.25);
+}
+
+html[data-theme="dark"] #search-form button {
+    background: var(--lcars-blue-bell);
+    border: 0;
+    border-radius: 999px;
+    color: #000;
+    cursor: pointer;
+    font-family: var(--lcars-display);
+    font-size: 1.1rem;
+    letter-spacing: 0.06em;
+    padding: 0.45em 1.3em;
+    text-transform: uppercase;
+}
+
+html[data-theme="dark"] #search-form button:hover {
+    background: var(--lcars-periwinkle);
+}
+
+/* ─── Small LCARS touches in content ───────────────────────────────────── */
+li::marker {
+    color: var(--lcars-atomic-tangerine);
+}
+
+hr {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--lcars-blue-bell);
+}

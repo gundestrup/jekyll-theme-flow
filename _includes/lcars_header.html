@@ -1,0 +1,81 @@
+{%- comment -%}LCARS chrome: fixed header = elbow + bar with site title +
+decorated right-end cap, plus a second row carrying the top-level nav as
+colored lcars-elements (canonical "buttons under the bar" pattern). Only
+emitted for the sidebar-left shell, which maps to the lcars-app-container
+pattern (top bar + element row + left submenu column + inner content).
+The left stub of row 2 continues the elbow column down to the sidebar.
+Active section gets the golden lcars-element-decorator cap.
+Gated by flow_lcars_on (see lcars_enabled.html) at the include site.
+{%- endcomment -%}
+{%- assign nav_roots = site.data.flow_nav.roots -%}
+{%- unless nav_roots -%}
+  {%- assign nav_pool = site.html_pages -%}
+  {%- for collection in site.collections -%}
+    {%- if collection.label != "posts" and collection.output -%}
+      {%- assign nav_docs = collection.docs
+        | where_exp: "d", "site.unpublished or d.published != false"
+        | where_exp: "d", "site.future or d.date <= site.time" -%}
+      {%- assign nav_pool = nav_pool | concat: nav_docs -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign nav_all = nav_pool | where_exp: "p", "p.title" | where_exp: "p", "p.nav_exclude != true" | where_exp: "p", "p.parent == nil" -%}
+  {%- assign nav_ordered = nav_all | where_exp: "p", "p.nav_order" | sort: "nav_order" -%}
+  {%- assign nav_unordered = nav_all | where_exp: "p", "p.nav_order == nil" | sort_natural: "title" -%}
+  {%- assign nav_roots = nav_ordered | concat: nav_unordered -%}
+{%- endunless -%}
+{%- comment %}Resolve the top-level section this page belongs to, so the
+matching top element can wear the active decorator cap.{%- endcomment %}
+{%- assign section_title = page.title -%}
+{%- assign up_title = page.parent -%}
+{%- if up_title -%}
+  {%- assign nav_pool2 = nav_pool -%}
+  {%- unless nav_pool2 -%}
+    {%- assign nav_pool2 = site.html_pages -%}
+    {%- for collection in site.collections -%}
+      {%- if collection.label != "posts" and collection.output -%}
+        {%- assign nav_docs = collection.docs
+          | where_exp: "d", "site.unpublished or d.published != false"
+          | where_exp: "d", "site.future or d.date <= site.time" -%}
+        {%- assign nav_pool2 = nav_pool2 | concat: nav_docs -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endunless -%}
+  {%- for hop in (1..6) -%}
+    {%- if up_title -%}
+      {%- assign up = site.data.flow_nav.index[up_title] -%}
+      {%- unless up -%}
+        {%- assign up = nav_pool2 | where: "title", up_title | first -%}
+      {%- endunless -%}
+      {%- if up -%}
+        {%- assign section_title = up.title -%}
+        {%- assign up_title = up.parent -%}
+      {%- else -%}
+        {%- assign up_title = nil -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- elsif page.categories -%}
+  {%- assign cat0 = page.categories | first | downcase -%}
+  {%- for r in nav_roots -%}
+    {%- assign rt = r.title | downcase -%}
+    {%- if rt == cat0 -%}{% assign section_title = r.title %}{% endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign el_colors = "periwinkle,anakiwa,atomic-tangerine,melrose,orange-peel,lilac" | split: "," -%}
+<div class="lcars-fixed-chrome" aria-hidden="false">
+  <div class="lcars-row">
+    <div class="lcars-elbow left-bottom lcars-golden-tanoi-bg"></div>
+    <div class="lcars-bar horizontal fill lcars-golden-tanoi-bg">
+      <div class="lcars-title right">{{ site.title | escape }}</div>
+    </div>
+    <div class="lcars-bar horizontal right-end decorated lcars-golden-tanoi-bg"></div>
+  </div>
+  <nav class="lcars-row lcars-nav-top is-hidden-mobile" aria-label="top-level sections">
+    <div class="lcars-bar lcars-golden-tanoi-bg lcars-nav-stub"></div>
+    {%- for p in nav_roots -%}
+    {%- assign ci = forloop.index0 | modulo: 6 -%}
+    <a href="{{ p.url | relative_url | escape }}"{% if p.title == section_title %} aria-current="{% if p.url == page.url %}page{% else %}location{% endif %}"{% endif %}><div class="lcars-element button lcars-{{ el_colors[ci] }}-bg">{%- if p.title == section_title %}<div class="lcars-element-decorator"></div>{% endif -%}{{ p.title | escape }}</div></a>
+    {%- endfor -%}
+    <div class="lcars-bar horizontal fill right-end lcars-golden-tanoi-bg"></div>
+  </nav>
+</div>

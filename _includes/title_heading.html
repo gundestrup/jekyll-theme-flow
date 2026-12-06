@@ -1,0 +1,17 @@
+{%- comment -%}
+  Renders page.title as an <h1> for sites whose content carries the
+  title in front matter rather than a markdown # heading (Joomla/CMS
+  migrations). Opt-in: flow.title_heading: true site-wide, or
+  title_heading: true on a page. Per-page opt-out: title_heading: false.
+  Also honours title_heading set in a nested layout's front matter —
+  Jekyll accumulates layout front matter onto `layout.*` as the layout
+  chain renders inner→outer (there is no layout→page.* merge; paginate-
+  generated pages behave the same way).
+  Skipped on layouts that render their own h1 (search, archive-index, blog).
+{%- endcomment -%}
+{%- assign th_enabled = page.title_heading -%}
+{%- if th_enabled == nil -%}{%- assign th_enabled = layout.title_heading -%}{%- endif -%}
+{%- if th_enabled == nil -%}{%- assign th_enabled = site.flow.title_heading -%}{%- endif -%}
+{%- if th_enabled and page.title -%}
+<h1 class="title">{{ page.title | escape }}</h1>
+{%- endif -%}

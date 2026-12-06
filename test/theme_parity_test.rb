@@ -30,6 +30,40 @@ class ThemeParityTest < Minitest::Test
         frontmatter("layout" => "default", "title" => "Grandchild", "parent" => "Child")
         contents "Grandchild page"
       end
+      file "deep-root.md" do
+        frontmatter("layout" => "default", "title" => "DeepRoot",
+                    "nav_order" => 7, "permalink" => "/deep/")
+        contents "Deep root"
+      end
+      file "deep-child.md" do
+        frontmatter("layout" => "default", "title" => "DeepChild",
+                    "parent" => "DeepRoot", "permalink" => "/deep/child/")
+        contents "Deep child"
+      end
+      file "deep-grandchild.md" do
+        frontmatter("layout" => "default", "title" => "DeepGrandchild",
+                    "parent" => "DeepChild", "permalink" => "/deep/child/grandchild/")
+        contents "Deep grandchild"
+      end
+      file "deep-leaf.md" do
+        frontmatter("layout" => "default", "title" => "DeepLeaf",
+                    "parent" => "DeepGrandchild",
+                    "permalink" => "/deep/child/grandchild/leaf/")
+        contents "Deep leaf"
+      end
+      file "deep-topnav.md" do
+        frontmatter("layout" => "default", "title" => "DeepTopnav",
+                    "parent" => "DeepGrandchild", "flow_layout" => "topnav",
+                    "nav_exclude" => true,
+                    "permalink" => "/deep/child/grandchild/topnav/")
+        contents "Deep topnav"
+      end
+      file "_posts/2025-12-31-deep-post.md" do
+        frontmatter("layout" => "post", "title" => "DeepPost",
+                    "categories" => %w[deep child grandchild],
+                    "permalink" => "/deep/child/grandchild/2025/12/31/deep-post/")
+        contents "Deep post"
+      end
       file "sorter.md" do
         frontmatter("layout" => "default", "title" => "SortSection", "nav_order" => 3)
         contents "Sort parent"
@@ -172,6 +206,131 @@ class ThemeParityTest < Minitest::Test
 
     assert start && finish, "nav/main markers missing from page"
     html[start...finish]
+  end
+
+  # Files exercising nav participation for collection documents: a `docs`
+  # collection with parent/child docs, a same-titled child (parent equal
+  # to its own title — the self-expansion hazard), a static file inside
+  # the collection dir (site.documents merges collection.files) and one
+  # post that must never reach the nav.
+  def collection_files
+    jekyll_files do
+      file "index.md" do
+        frontmatter("layout" => "default", "title" => "Home", "nav_order" => 1)
+        contents "Welcome"
+      end
+      file "_docs/guide.md" do
+        frontmatter("layout" => "default", "title" => "Guide", "nav_order" => 2)
+        contents "Guide body"
+      end
+      file "_docs/guide/install.md" do
+        frontmatter("layout" => "default", "title" => "Install", "parent" => "Guide")
+        contents "Install body"
+      end
+      file "_docs/draft.md" do
+        frontmatter("layout" => "default", "title" => "DraftDoc",
+                    "parent" => "Guide", "published" => false)
+        contents "Draft body"
+      end
+      file "_docs/future.md" do
+        frontmatter("layout" => "default", "title" => "FutureDoc",
+                    "parent" => "Guide", "date" => "2999-01-01 00:00:00 +0000")
+        contents "Future body"
+      end
+      file "_docs/dup-root.md" do
+        frontmatter("layout" => "default", "title" => "DupSection", "nav_order" => 3)
+        contents "dup root"
+      end
+      file "_docs/dup-child.md" do
+        frontmatter("layout" => "default", "title" => "DupSection", "parent" => "DupSection")
+        contents "dup child"
+      end
+      file "_docs/dup-descendant.md" do
+        frontmatter("layout" => "default", "title" => "DupDescendant",
+                    "parent" => "DupSection")
+        contents "shared descendant"
+      end
+      file "_docs/logo.txt" do
+        contents "a static file inside a collection dir"
+      end
+      file "_hidden/private.md" do
+        frontmatter("layout" => "default", "title" => "PrivateDoc", "nav_order" => 4)
+        contents "This collection is not output"
+      end
+      file "cycle-root.md" do
+        frontmatter("layout" => "default", "title" => "CycleRoot", "nav_order" => 5)
+        contents "cycle root"
+      end
+      file "cycle-child.md" do
+        frontmatter("layout" => "default", "title" => "CycleChild", "parent" => "CycleRoot")
+        contents "cycle child"
+      end
+      file "cycle-back.md" do
+        frontmatter("layout" => "default", "title" => "CycleRoot", "parent" => "CycleChild")
+        contents "cycle back"
+      end
+      file "navbar.md" do
+        frontmatter("layout" => "default", "title" => "NavbarTest",
+                    "flow_layout" => "topnav", "nav_exclude" => true)
+        contents "navbar test"
+      end
+      file "xhtml-page.xhtml" do
+        frontmatter("layout" => "default", "title" => "XHTMLPage", "nav_order" => 6)
+        contents "XHTML page"
+      end
+      file "_posts/2026-01-01-news.md" do
+        frontmatter("layout" => "post", "title" => "NewsPost")
+        contents "news"
+      end
+      file "noheading.md" do
+        frontmatter("layout" => "default", "title" => "NoHeading",
+                    "title_heading" => false, "nav_exclude" => true)
+        contents "no heading"
+      end
+      file "archive-idx.md" do
+        frontmatter("layout" => "archive-index", "title" => "ArchiveIdx",
+                    "nav_exclude" => true)
+        contents ""
+      end
+      file "search-page.md" do
+        frontmatter("layout" => "search", "title" => "SearchResults",
+                    "nav_exclude" => true)
+        contents ""
+      end
+      file "heading-opt-in.md" do
+        frontmatter("layout" => "default", "title" => "HeadingOptIn",
+                    "title_heading" => true, "nav_exclude" => true)
+        contents "heading opt-in"
+      end
+      file "heading-bare.md" do
+        frontmatter("layout" => "default", "title" => "HeadingBare",
+                    "flow_layout" => "bare", "nav_exclude" => true)
+        contents "bare heading"
+      end
+      file "heading-right.md" do
+        frontmatter("layout" => "default", "title" => "HeadingRight",
+                    "flow_layout" => "sidebar-right", "nav_exclude" => true)
+        contents "right heading"
+      end
+      file "heading-topnav.md" do
+        frontmatter("layout" => "default", "title" => "HeadingTopnav",
+                    "flow_layout" => "topnav", "nav_exclude" => true)
+        contents "topnav heading"
+      end
+    end
+  end
+
+  def collection_config
+    config.merge(
+      "collections" => {
+        "docs" => { "output" => true },
+        "hidden" => { "output" => false }
+      }
+    )
+  end
+
+  def doc(site, url)
+    site.collections["docs"].docs.find { |d| d.url == url }.output
   end
 
   def test_home_and_page_layout_aliases_render_the_docs_shell
@@ -509,11 +668,16 @@ class ThemeParityTest < Minitest::Test
     end
   end
 
-  def test_footer_content_is_escaped_and_markup_uses_footer_custom_hook
-    settings = config.merge("footer_content" => '<script>alert("unsafe")</script>')
+  def test_footer_text_and_content_are_escaped_and_markup_uses_footer_custom_hook
+    settings = config.merge(
+      "flow" => { "layout" => "sidebar-left", "footer_text" => "<strong>plain text</strong>" },
+      "footer_content" => '<script>alert("unsafe")</script>'
+    )
     jekyll_build(config: settings, files: files) do |site|
       html = page(site, "/")
 
+      assert_includes html, "&lt;strong&gt;plain text&lt;/strong&gt;"
+      refute_includes html, "<strong>plain text</strong>"
       assert_includes html, "&lt;script&gt;alert(&quot;unsafe&quot;)&lt;/script&gt;"
       refute_includes html, '<script>alert("unsafe")</script>'
       assert_includes html, '<span class="x-footer">extra footer</span>'
@@ -567,6 +731,46 @@ class ThemeParityTest < Minitest::Test
     end
   end
 
+  def test_deep_active_navigation_trail_and_current_page_semantics
+    jekyll_build(config: config, files: files) do |site|
+      html = page(site, "/deep/child/grandchild/leaf/")
+
+      assert_includes html, 'href="/deep/" class="is-active"'
+      assert_includes html, 'href="/deep/child/" class="is-active"'
+      assert_includes html, 'href="/deep/child/grandchild/" class="is-active"'
+      current_link = 'href="/deep/child/grandchild/leaf/" ' \
+                     'class="is-active" aria-current="page"'
+      assert_includes html, current_link
+      assert_operator html.scan('x-data="{ open: true }"').size, :>=, 3
+    end
+  end
+
+  def test_topnav_highlights_visible_ancestors_of_a_deep_page
+    jekyll_build(config: config, files: files) do |site|
+      html = page(site, "/deep/child/grandchild/topnav/")
+
+      assert_includes html, '<a class="navbar-link is-active" href="/deep/"'
+      assert_includes html, '<a class="navbar-item is-active" href="/deep/child/"'
+    end
+  end
+
+  def test_deep_active_navigation_trail_for_posts_with_or_without_nav_cache
+    [true, false].each do |nav_cache|
+      settings = config.merge(
+        "flow" => { "layout" => "sidebar-left", "nav_cache" => nav_cache }
+      )
+      jekyll_build(config: settings, files: files) do |site|
+        post = site.posts.find { |candidate| candidate.url.end_with?("/deep-post/") }
+        refute_nil post
+        html = post.output
+
+        assert_includes html, 'href="/deep/" class="is-active"'
+        assert_includes html, 'href="/deep/child/" class="is-active"'
+        assert_includes html, 'href="/deep/child/grandchild/" class="is-active"'
+      end
+    end
+  end
+
   def test_escapes_unsafe_aux_external_and_breadcrumb_titles
     settings = config.merge(
       "aux_links" => { '<img src=x onerror="alert(1)">' => "https://example.com/x" },
@@ -589,6 +793,136 @@ class ThemeParityTest < Minitest::Test
       crumbs = child[start...finish]
       assert_includes crumbs, "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;"
       refute_includes crumbs, '<img src=x onerror="alert(1)">'
+    end
+  end
+
+  # Collection documents join the nav tree (JTD collections parity);
+  # posts never do. A static file inside a collection dir must not
+  # crash nav_pages — site.documents merges collection.files, and
+  # Jekyll::StaticFile has no `collection`/`output_ext`.
+  def test_collection_documents_join_nav_and_posts_stay_out
+    jekyll_build(config: collection_config, files: collection_files) do |site|
+      nav = site.data["flow_nav"]
+      titles = nav["roots"].map { |n| n["title"] }
+
+      assert_equal %w[Home Guide DupSection CycleRoot XHTMLPage], titles
+      %w[NewsPost DraftDoc FutureDoc PrivateDoc].each { |title| refute_includes titles, title }
+
+      guide = nav["index"]["Guide"]
+      assert_equal "/docs/guide/install.html", guide["children"].first["url"]
+      assert_equal 1, guide["children"].size
+
+      assert File.exist?(File.join(site.dest, "docs", "logo.txt"))
+    end
+  end
+
+  def test_nav_generator_honors_jekyll_publish_settings
+    settings = collection_config.merge("future" => true, "unpublished" => true)
+    jekyll_build(config: settings, files: collection_files) do |site|
+      children = site.data["flow_nav"]["index"]["Guide"]["children"]
+      child_titles = children.map { |node| node["title"] }
+
+      assert_includes child_titles, "DraftDoc"
+      assert_includes child_titles, "FutureDoc"
+      refute_includes site.data["flow_nav"]["roots"].map { |node| node["title"] }, "PrivateDoc"
+    end
+  end
+
+  # A doc whose parent carries the same title (subcategory named like its
+  # category) must not keep expanding itself until MAX_DEPTH.
+  def test_same_title_child_does_not_recurse_into_itself
+    jekyll_build(config: collection_config, files: collection_files) do |site|
+      dup = site.data["flow_nav"]["index"]["DupSection"]
+
+      # The root owns children shared by same-titled parents. This
+      # prevents duplicate subtrees and keeps same-title cycles finite.
+      dup_children = dup["children"]
+      descendant_count = dup_children.count { |node| node["title"] == "DupDescendant" }
+      assert_equal 1, descendant_count
+      same_title_child = dup_children.find { |node| node["title"] == "DupSection" }
+      refute_nil same_title_child
+      assert_empty same_title_child["children"]
+    end
+  end
+
+  # The Liquid fallback path (theme:-only consumers / nav_cache: false)
+  # must filter posts the same way — `p.collection` already IS the
+  # collection label string — and keep same-title children finite via
+  # the `k.url != p.url` guard.
+  def test_liquid_fallback_excludes_posts_and_self_children
+    settings = collection_config.merge(
+      "flow" => { "layout" => "sidebar-left", "nav_cache" => false }
+    )
+    jekyll_build(config: settings, files: collection_files) do |site|
+      assert_nil site.data["flow_nav"]
+
+      nav = nav_section(page(site, "/"))
+      assert_includes nav, 'href="/docs/guide.html"'
+      %w[NewsPost DraftDoc FutureDoc PrivateDoc].each { |title| refute_includes nav, title }
+
+      dup_nav = nav_section(doc(site, "/docs/dup-root.html"))
+      assert_equal 1, dup_nav.scan('href="/docs/dup-child.html"').size
+
+      guide = doc(site, "/docs/guide.html")
+      assert_includes guide, 'class="flow-children-toc"'
+      assert_includes guide, 'href="/docs/guide/install.html"'
+      refute_includes guide, "DraftDoc"
+      refute_includes guide, "FutureDoc"
+
+      install = doc(site, "/docs/guide/install.html")
+      breadcrumb = install[%r{class="breadcrumb.*?</nav>}m]
+      assert_includes breadcrumb, 'href="/docs/guide.html"'
+      assert_includes breadcrumb, "Guide"
+
+      navbar = page(site, "/navbar.html")
+      assert_includes navbar, 'href="/docs/guide.html"'
+      %w[NewsPost DraftDoc FutureDoc PrivateDoc].each { |title| refute_includes navbar, title }
+
+      cycle_links = nav.scan('href="/cycle-child.html"').size
+      assert_operator cycle_links, :>=, 1
+      assert_operator cycle_links, :<=, 4
+    end
+  end
+
+  def test_liquid_fallback_honors_jekyll_publish_settings
+    settings = collection_config.merge(
+      "future" => true,
+      "unpublished" => true,
+      "flow" => { "layout" => "sidebar-left", "nav_cache" => false }
+    )
+    jekyll_build(config: settings, files: collection_files) do |site|
+      guide = doc(site, "/docs/guide.html")
+
+      assert_includes guide, "DraftDoc"
+      assert_includes guide, "FutureDoc"
+      refute_includes nav_section(page(site, "/")), "PrivateDoc"
+    end
+  end
+
+  # flow.title_heading: true renders <h1 class="title"> from front
+  # matter; per-page `title_heading: false` and layout-level opt-outs
+  # (archive-index renders its own h1) both suppress it.
+  def test_title_heading_opt_in_and_opt_outs
+    settings = collection_config.merge(
+      "flow" => { "layout" => "sidebar-left", "title_heading" => true }
+    )
+    jekyll_build(config: settings, files: collection_files) do |site|
+      assert_includes page(site, "/"), '<h1 class="title">Home</h1>'
+      assert_includes doc(site, "/docs/guide.html"), '<h1 class="title">Guide</h1>'
+      assert_includes page(site, "/heading-bare.html"), '<h1 class="title">HeadingBare</h1>'
+      assert_includes page(site, "/heading-right.html"), '<h1 class="title">HeadingRight</h1>'
+      assert_includes page(site, "/heading-topnav.html"), '<h1 class="title">HeadingTopnav</h1>'
+
+      assert_equal 0, page(site, "/noheading.html").scan("<h1").size
+      assert_equal 1, page(site, "/archive-idx.html").scan("<h1").size
+      assert_equal 1, page(site, "/search-page.html").scan("<h1").size
+    end
+  end
+
+  def test_title_heading_off_by_default
+    jekyll_build(config: collection_config, files: collection_files) do |site|
+      assert_equal 0, page(site, "/").scan("<h1").size
+      assert_includes page(site, "/heading-opt-in.html"), '<h1 class="title">HeadingOptIn</h1>'
     end
   end
 end

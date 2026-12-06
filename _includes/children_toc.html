@@ -7,7 +7,16 @@
 {%- if site.flow.children_toc != false and page.has_children != false and page.has_toc != false -%}
 {%- assign toc_kids = site.data.flow_nav.index[page.title].children -%}
 {%- if toc_kids == nil -%}
-  {%- assign toc_all = site.html_pages | where: "parent", page.title | where_exp: "k", "k.nav_exclude != true" -%}
+  {%- assign toc_pool = site.html_pages -%}
+  {%- for collection in site.collections -%}
+    {%- if collection.label != "posts" and collection.output -%}
+      {%- assign nav_docs = collection.docs
+        | where_exp: "d", "site.unpublished or d.published != false"
+        | where_exp: "d", "site.future or d.date <= site.time" -%}
+      {%- assign toc_pool = toc_pool | concat: nav_docs -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign toc_all = toc_pool | where: "parent", page.title | where_exp: "k", "k.nav_exclude != true" | where_exp: "k", "k.url != page.url" -%}
   {%- assign toc_ordered = toc_all | where_exp: "k", "k.nav_order" | sort: "nav_order" -%}
   {%- assign toc_unordered = toc_all | where_exp: "k", "k.nav_order == nil" | sort_natural: "title" -%}
   {%- assign toc_kids = toc_ordered | concat: toc_unordered -%}

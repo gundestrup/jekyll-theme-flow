@@ -90,6 +90,9 @@ layout: default
 flow_layout: topnav      # overrides the site default for this page
 ```
 
+The `flow.lcars: true` skin option auto-selects `sidebar-left`
+site-wide — see [README.LCARS.md](README.LCARS.md).
+
 Named layouts (`sidebar-left`, `sidebar-right`, `topnav`, `bare`) also
 work directly in front matter.
 
@@ -126,9 +129,20 @@ nav_exclude: true    # optional: hide from nav
 ```
 
 `grand_parent:` is honoured for auto-opening the tree on grandchildren.
-The current page's branch opens automatically; parents get a chevron
-toggle. The current page and its direct parent are marked `is-active`
-in both the sidebar tree and the topnav dropdown.
+The sidebar also detects URL-prefix ancestors, so the active branch opens
+and every visible ancestor is marked `is-active` at any depth. The topnav
+highlights the current page and its visible root/child ancestors.
+
+Published **collection documents** from output-enabled collections
+(except `posts`) join the nav tree with the same front matter —
+`parent:` references a page *title*, `nav_order:` sorts,
+`nav_exclude: true` hides. Category or collection index pages can
+therefore sit next to regular pages, like JTD's collection support.
+Non-output, unpublished, and future documents are omitted, as are posts:
+dated entries aren't navigable pages.
+Because `parent:` resolves by title rather than a stable ID, use unique
+titles for navigation parents; duplicate titles can make the relationship
+ambiguous.
 
 An optional `icon:` front matter key renders an icon next to the title —
 in the flat branch *and* the dropdown branch (resolved by the configured
@@ -315,6 +329,9 @@ flow:
 
   theme: auto                    # auto | light | dark — forces Bulma
                                  # data-theme; auto follows the OS
+  lcars: false                   # true = LCARS skin — auto-selects the
+                                 # sidebar-left shell + data-theme="dark"
+                                 # see README.LCARS.md
   breadcrumbs: true              # "Parent > Child" above content
   children_toc: true             # auto child list at page bottom
   back_to_top: false             # floating back-to-top button
@@ -327,8 +344,93 @@ flow:
   nav_cache: true                # precompute nav tree once per build
                                  # (plugin-loaded only); false = live
                                  # Liquid scans
+  title_heading: false           # true = render page.title as <h1>
+                                 # before content (opt-in)
   # archive:                     # banner/footer strings, see "Archiving pages"
+  # post_lists:                  # teaser lists, see "Post lists"
 ```
+
+## Post lists (featured / latest news)
+
+`post_list.html` renders a configured teaser list — the Joomla
+"featured articles"/"latest news" module analog. Define lists under
+`flow.post_lists` and embed them anywhere:
+
+```yaml
+flow:
+  post_lists:
+    - id: featured
+      heading: Featured          # optional
+      source: featured           # "all" | "featured" | category path
+      count: 2                   # max items
+      columns: 2                 # 1 | 2 | 3 | 4 (Bulma column span)
+      excerpt_chars: 200         # intro text length; 0 hides it
+      thumbnail: true            # first post image as card thumbnail
+      more_url: /blog/           # optional footer link
+      more_label: All posts
+```
+
+```liquid
+{% include post_list.html id="featured" %}
+```
+
+Include params may also be passed directly (`{% include post_list.html
+heading="Inline" source="all" count=1 columns=1 %}`) and override the
+config entry of the same name. An unknown `id` renders nothing; omit `id`
+for a list configured entirely by include params. `source: featured`
+selects posts carrying
+`featured: true` front matter, ordered by `featured_order` when present;
+a category path selects posts directly in that category and in its
+descendants (so `news` also covers `news/latest`).
+Thumbnails come from `image:`/`thumbnail:` front matter first, then the
+first rendered `<img>` in the post body (including Markdown images); its
+`alt` is used when present.
+Excerpts use `description:` when available, then the rendered post excerpt;
+Markdown formatting is converted to plain text. Post titles are headings and
+each "Read more" link has a title-specific accessible name. Nothing renders
+for an empty selection.
+
+The post-write PurgeCSS hook uses the pinned `purgecss@6.0.0` CLI and
+honors Jekyll's configured destination (including `--destination`). It is
+enabled by default only for production builds; set `purgecss.enabled: true`
+to run it in development or `false` to disable it. CLI failures warn and
+keep the unpurged CSS by default; set `purgecss.fail_on_error: true` to
+fail the build instead. Set `purgecss.config` to use a site-specific config.
+The shipped config reads the absolute destination from
+`JEKYLL_THEME_FLOW_PURGECSS_DEST`; custom configs can use the same variable.
+It purges compiled `assets/css/*.css` in place and leaves CSS elsewhere
+(for example, vendored files under `assets/vendor/`) untouched.
+
+`flow.title_heading: true` is for content that carries its title in
+front matter instead of a markdown `#` heading (CMS/Joomla migrations).
+Per page/layout: `title_heading: true` opts a single page in when the
+site-wide switch is off, `title_heading: false` opts out. Layouts can
+opt out the same way — `search`, `archive-index` and `blog` do, because
+they render their own `<h1>`.
+
+## Blog listing (jekyll-paginate-v3)
+
+The theme ships a `blog` layout for
+[jekyll-paginate-v3](https://github.com/ConvincibleMedia/jekyll-paginate-v3) —
+add a page with pagination enabled:
+
+```yaml
+---
+layout: blog
+title: Blog
+permalink: /blog/
+pagination:
+  enabled: true
+---
+```
+
+It renders the paginator's `items` with Bulma cards and a numbered
+`paginator.trail` navigation (`previous`/`next`/page links). With no
+paginator — or a different pagination plugin — it falls back to listing
+`site.posts`, so it degrades gracefully instead of breaking. The current
+page number is rendered as a non-link with `aria-current="page"`.
+Post titles use `<h2>` and excerpts are plain text so headings in a post
+body don't disrupt the listing's heading hierarchy.
 
 ## Just-the-docs conventions
 
@@ -339,6 +441,7 @@ migrating mostly means swapping `theme:` and the Gemfile line:
 | JTD convention | Behaviour here |
 | --- | --- |
 | `layout: home` / `page` / `post` | Aliases of `default` — pages keep working unchanged |
+| Non-post collections | Rendered collection documents join the nav tree — `parent:`/`nav_order:`/`nav_exclude:` work on docs like on pages |
 | `parent:`, `nav_order:`, `nav_exclude:`, `grand_parent:` | Same nav semantics; `nav_order` pages sort first, then unordered pages by title |
 | `child_nav_order: reversed` (or `desc`) | Reverses the parent's child listing |
 | `has_children: false`, `has_toc: false` | Disables the auto "Table of contents" child list |
@@ -385,6 +488,13 @@ Override the usual Jekyll way: same-named files in your site win
 (`_includes/`, `_layouts/`, `_sass/`). Bulma Sass variables can be
 re-themed via `@use "bulma" with (...)`.
 
+Heavier visual skins are opt-in options layered on the same extension
+points — `flow.lcars: true` enables the shipped LCARS skin, which
+auto-selects the `sidebar-left` shell and a dark scheme (see
+[README.LCARS.md](README.LCARS.md)). Sites can build their own skins
+the same way via the hook includes, file overrides and site CSS. The
+default UI stays the plain Bulma look.
+
 ## Development
 
 ```bash
@@ -399,7 +509,12 @@ badge reflects `lib/` coverage — templates and vendored assets are not
 instrumented. SonarCloud analyses the repository automatically;
 the scanner excludes vendored Bulma and Alpine. Consumer-site tests assert
 rendered HTML and accessibility attributes, while the Jekyll build compiles
-Sass. The search dropdown JavaScript is owned by `jekyll-client-search` and
+Sass. Alpine behavior (active-trail expansion, `x-cloak` removal, burger
+drawer, sidebar toggles) is regression-tested end to end: the suite builds
+a fixture site, serves it via WEBrick, and inspects the live DOM in headless
+Chrome (`test/theme_alpine_test.rb`, skipped when no Chrome/Chromium binary
+is present — `CHROME_PATH` overrides the search).
+The search dropdown JavaScript is owned by `jekyll-client-search` and
 linted/tested in that gem; this theme does not currently run a dedicated HTML
 validator or CSS linter.
 Use `bundle exec rake "version:bump[patch]"` to bump `version.rb` and the lockfile,

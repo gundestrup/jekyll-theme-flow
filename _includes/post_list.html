@@ -1,0 +1,126 @@
+{%- comment -%}
+  Config-driven teaser list of posts — the "featured articles" / "latest
+  news" component (Joomla featured-articles / latest-news module analog).
+  Lists are defined under `flow.post_lists` in _config.yml:
+
+    flow:
+      post_lists:
+        - id: latest-news
+          heading: Latest news        # optional
+          source: news                # "all" | "featured" | category path
+          count: 3                    # max items shown
+          columns: 3                  # 1 | 2 | 3 | 4 (Bulma column span)
+          excerpt_chars: 160          # intro text length; 0 hides it
+          thumbnail: true             # first post image as thumbnail
+          more_url: /news/            # optional footer link
+          more_label: All news
+
+  Embed anywhere with {% include post_list.html id="latest-news" %}.
+  Include params may also be given directly and override the config
+  entry of the same name. `source: featured` selects posts carrying
+  `featured: true` front matter; a category path selects that category
+  and its descendants. The thumbnail is the `image:`/`thumbnail:` front
+  matter if set, else the first <img> found in the post body. Renders
+  nothing when the selection is empty.
+{%- endcomment -%}
+{%- assign cfg = include -%}
+{%- if include.id -%}
+  {%- assign cfg = nil -%}
+  {%- if site.flow.post_lists -%}
+    {%- for list in site.flow.post_lists -%}
+      {%- if list.id == include.id -%}{%- assign cfg = list -%}{%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if cfg -%}
+{%- assign heading = include.heading | default: cfg.heading -%}
+{%- assign source = include.source | default: cfg.source | default: "all" -%}
+{%- assign count = include.count | default: cfg.count | default: 3 | plus: 0 -%}
+{%- assign columns = include.columns | default: cfg.columns | default: 3 | plus: 0 -%}
+{%- assign excerpt_chars = include.excerpt_chars | default: cfg.excerpt_chars | default: 160 | plus: 0 -%}
+{%- assign more_url = include.more_url | default: cfg.more_url -%}
+{%- assign more_label = include.more_label | default: cfg.more_label | default: "More" -%}
+{%- assign thumbnail = cfg.thumbnail -%}
+{%- if include.thumbnail != nil -%}{%- assign thumbnail = include.thumbnail -%}{%- endif -%}
+{%- if thumbnail == nil -%}{%- assign thumbnail = true -%}{%- endif -%}
+{%- assign posts = site.posts -%}
+{%- if source == "featured" -%}
+  {%- assign posts = posts | where_exp: "p", "p.featured" -%}
+  {%- assign ordered_featured = posts | where_exp: "p", "p.featured_order" | sort: "featured_order" -%}
+  {%- assign unordered_featured = posts | where_exp: "p", "p.featured_order == nil" -%}
+  {%- assign posts = ordered_featured | concat: unordered_featured -%}
+{%- elsif source != "all" -%}
+{%- assign source_path = source | strip -%}
+  {%- assign source_prefix = source_path | append: "/" -%}
+  {%- assign prefix_length = source_prefix | size -%}
+  {%- assign category_posts = "" | split: "" -%}
+  {%- for candidate in posts -%}
+    {%- assign candidate_path = candidate.categories | join: "/" -%}
+    {%- assign candidate_prefix = candidate_path | slice: 0, prefix_length -%}
+    {%- if candidate_path == source_path or candidate_prefix == source_prefix -%}
+      {%- assign category_posts = category_posts | push: candidate -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign posts = category_posts -%}
+{%- endif -%}
+{%- assign posts = posts | slice: 0, count -%}
+{%- assign col_class = "is-4" -%}
+{%- if columns == 1 -%}{%- assign col_class = "is-12" -%}
+{%- elsif columns == 2 -%}{%- assign col_class = "is-6" -%}
+{%- elsif columns >= 4 -%}{%- assign col_class = "is-3" -%}{%- endif -%}
+{%- assign title_tag = "h2" -%}
+{%- if heading and heading != "" -%}{%- assign title_tag = "h3" -%}{%- endif -%}
+{%- if posts.size > 0 -%}
+<section class="flow-post-list">
+  {%- if heading and heading != "" -%}<h2 class="title is-4">{{ heading | escape }}</h2>{%- endif -%}
+  <div class="columns is-multiline">
+    {%- for p in posts -%}
+    {%- assign thumb = p.image | default: p.thumbnail -%}
+    {%- assign thumb_alt = p.thumbnail_alt | default: p.image_alt -%}
+    {%- unless thumb -%}
+      {%- if p.content contains "<img" -%}
+        {%- assign tag_parts = p.content | split: "<img" -%}
+        {%- assign img_attrs = tag_parts[1] | split: ">" | first -%}
+        {%- if img_attrs contains 'src="' -%}
+          {%- assign thumb = img_attrs | split: 'src="' | last | split: '"' | first -%}
+        {%- elsif img_attrs contains "src='" -%}
+          {%- assign thumb = img_attrs | split: "src='" | last | split: "'" | first -%}
+        {%- endif -%}
+        {%- if img_attrs contains 'alt="' -%}
+          {%- assign thumb_alt = img_attrs | split: 'alt="' | last | split: '"' | first -%}
+        {%- elsif img_attrs contains "alt='" -%}
+          {%- assign thumb_alt = img_attrs | split: "alt='" | last | split: "'" | first -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endunless -%}
+    {%- if thumb and thumb contains "://" == false -%}{%- assign thumb = thumb | relative_url -%}{%- endif -%}
+    <div class="column {{ col_class }} is-flex">
+      <article class="card is-flex is-flex-direction-column is-flex-grow-1">
+        {%- if thumbnail and thumb -%}
+        <div class="card-image">
+          <figure class="image is-4by3">
+            <img src="{{ thumb | escape }}" alt="{{ thumb_alt | default: '' | escape }}" loading="lazy">
+          </figure>
+        </div>
+        {%- endif -%}
+        <div class="card-content">
+          <{{ title_tag }} class="title is-5 mb-1"><a href="{{ p.url | relative_url | escape }}">{{ p.title | escape }}</a></{{ title_tag }}>
+          <p class="is-size-7 has-text-grey mb-2">{{ p.date | date: "%b %-d, %Y" }}{% if p.author %} · {{ p.author | escape }}{% endif %}</p>
+          {%- if excerpt_chars > 0 -%}
+          {%- assign excerpt_source = p.description | default: p.excerpt -%}
+          {%- comment -%}markdownify already entity-encodes text; a trailing
+            | escape would double-escape entities like &amp; into &amp;amp;.{%- endcomment -%}
+          <div class="content is-size-7">{{ excerpt_source | markdownify | strip_html | strip_newlines | truncate: excerpt_chars }}</div>
+          {%- endif -%}
+          <p class="is-size-7 mt-2"><a href="{{ p.url | relative_url | escape }}" aria-label="Read more: {{ p.title | escape }}">Read more</a></p>
+        </div>
+      </article>
+    </div>
+    {%- endfor -%}
+  </div>
+  {%- if more_url -%}
+  <p class="is-size-7"><a href="{{ more_url | relative_url | escape }}">{{ more_label | escape }}</a></p>
+  {%- endif -%}
+</section>
+{%- endif -%}
+{%- endif -%}

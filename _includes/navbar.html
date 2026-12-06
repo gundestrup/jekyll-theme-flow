@@ -1,7 +1,16 @@
 {%- assign menu_label_id = include.mode | default: "topnav" | append: "-menu-label" | slugify -%}
 {%- assign nav_roots = site.data.flow_nav.roots -%}
 {%- unless nav_roots -%}
-  {%- assign nav_all = site.html_pages | where_exp: "p", "p.title" | where_exp: "p", "p.nav_exclude != true" | where_exp: "p", "p.parent == nil" -%}
+  {%- assign nav_pool = site.html_pages -%}
+  {%- for collection in site.collections -%}
+    {%- if collection.label != "posts" and collection.output -%}
+      {%- assign nav_docs = collection.docs
+        | where_exp: "d", "site.unpublished or d.published != false"
+        | where_exp: "d", "site.future or d.date <= site.time" -%}
+      {%- assign nav_pool = nav_pool | concat: nav_docs -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign nav_all = nav_pool | where_exp: "p", "p.title" | where_exp: "p", "p.nav_exclude != true" | where_exp: "p", "p.parent == nil" -%}
   {%- assign nav_ordered = nav_all | where_exp: "p", "p.nav_order" | sort: "nav_order" -%}
   {%- assign nav_unordered = nav_all | where_exp: "p", "p.nav_order == nil" | sort_natural: "title" -%}
   {%- assign nav_roots = nav_ordered | concat: nav_unordered -%}
@@ -29,23 +38,37 @@
       {% for p in nav_roots -%}
       {%- assign kids = p.children -%}
       {%- if kids == nil -%}
-        {%- assign kids_all = site.html_pages | where: "parent", p.title | where_exp: "k", "k.nav_exclude != true" -%}
+        {%- assign kids_all = nav_pool | where: "parent", p.title | where_exp: "k", "k.nav_exclude != true" | where_exp: "k", "k.url != p.url" -%}
         {%- assign kids_ordered = kids_all | where_exp: "k", "k.nav_order" | sort: "nav_order" -%}
         {%- assign kids_unordered = kids_all | where_exp: "k", "k.nav_order == nil" | sort_natural: "title" -%}
         {%- assign kids = kids_ordered | concat: kids_unordered -%}
         {%- if p.child_nav_order == "reversed" or p.child_nav_order == "desc" or p.child_nav_order == "descending" %}{% assign kids = kids | reverse %}{% endif -%}
       {%- endif -%}
       {%- assign p_active = false -%}
-      {%- if p.url == page.url or page.parent == p.title %}{% assign p_active = true %}{% endif -%}
+      {%- assign p_current = false -%}
+      {%- assign p_url_length = p.url | size -%}
+      {%- assign p_url_prefix = page.url | slice: 0, p_url_length -%}
+      {%- if p.url == page.url -%}
+        {%- assign p_active = true -%}
+        {%- assign p_current = true -%}
+      {%- elsif page.parent == p.title or p.url != "/" and p_url_prefix == p.url -%}
+        {%- assign p_active = true -%}
+      {%- endif -%}
       {%- if kids.size > 0 %}
       <div class="navbar-item has-dropdown is-hoverable">
-        <a class="navbar-link{% if p_active %} is-active{% endif %}" href="{{ p.url | relative_url | escape }}">
+        <a class="navbar-link{% if p_active %} is-active{% endif %}" href="{{ p.url | relative_url | escape }}"{% if p_active %} aria-current="{% if p_current %}page{% else %}location{% endif %}"{% endif %}>
           {%- if p.icon %}<span class="icon">{% icon p.icon %}</span> {% endif -%}
           {{- p.title | escape -}}
         </a>
         <div class="navbar-dropdown">
           {% for c in kids -%}
-          <a class="navbar-item{% if c.url == page.url %} is-active{% endif %}" href="{{ c.url | relative_url | escape }}">
+          {%- assign c_current = false -%}
+          {%- assign c_url_length = c.url | size -%}
+          {%- assign c_url_prefix = page.url | slice: 0, c_url_length -%}
+          {%- if c.url == page.url -%}
+            {%- assign c_current = true -%}
+          {%- endif -%}
+          <a class="navbar-item{% if c_current or c.url != '/' and c_url_prefix == c.url %} is-active{% endif %}" href="{{ c.url | relative_url | escape }}"{% if c_current %} aria-current="page"{% elsif c.url != "/" and c_url_prefix == c.url %} aria-current="location"{% endif %}>
             {%- if c.icon %}<span class="icon">{% icon c.icon %}</span> {% endif -%}
             {{- c.title | escape -}}
           </a>
@@ -53,7 +76,7 @@
         </div>
       </div>
       {%- else %}
-      <a class="navbar-item{% if p_active %} is-active{% endif %}" href="{{ p.url | relative_url | escape }}">
+      <a class="navbar-item{% if p_active %} is-active{% endif %}" href="{{ p.url | relative_url | escape }}"{% if p_active %} aria-current="{% if p_current %}page{% else %}location{% endif %}"{% endif %}>
         {%- if p.icon %}<span class="icon">{% icon p.icon %}</span> {% endif -%}
         {{- p.title | escape -}}
       </a>

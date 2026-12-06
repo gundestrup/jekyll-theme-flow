@@ -31,41 +31,71 @@ module Jekyll
         return if site.config.dig("flow", "nav_cache") == false
 
         by_parent = nav_pages(site).group_by { |page| page.data["parent"] }
-        roots = build_level(by_parent[nil], nil, by_parent)
+        claimed = {}
+        roots = build_level(by_parent[nil], nil, by_parent, claimed)
         index = {}
         index_level(roots, index)
         site.data["flow_nav"] = { "roots" => roots, "index" => index }
       end
 
-      # `site.html_pages` is Liquid-only — this is the Ruby equivalent.
+      # `site.html_pages` is Liquid-only — this is the Ruby equivalent,
+      # plus publishable documents from output collections (except posts —
+      # they're dated entries, not navigable pages). Iterating docs rather
+      # than `site.documents` avoids collection.files, which includes
+      # Jekyll::StaticFile objects without `collection` or `output_ext`.
       def nav_pages(site)
-        site.pages.select do |page|
-          page.html? && page.data["title"] && page.data["nav_exclude"] != true
-        end
+        site.pages.select { |page| nav_page?(page) } +
+          site.collections.each_value.flat_map do |collection|
+            if collection.label == "posts"
+              []
+            else
+              collection.docs.select { |doc| doc.write? && nav_page?(doc) }
+            end
+          end
       end
 
       private
 
-      def build_level(kids, parent_page, by_parent, depth = 0)
+      def nav_page?(piece)
+        piece.data["title"] && piece.data["nav_exclude"] != true &&
+          Jekyll::Page::HTML_EXTENSIONS.include?(piece.output_ext)
+      end
+
+      def build_level(kids, parent_page, by_parent, claimed, depth = 0)
         return [] if depth > MAX_DEPTH
 
         kids = sort_level(kids || [])
         kids.reverse! if reversed?(parent_page)
-        kids.map { |child| node_for(child, by_parent, depth) }
+        kids.map { |child| node_for(child, by_parent, claimed, depth) }
       end
 
       def reversed?(page)
         page && REVERSED.include?(page.data["child_nav_order"])
       end
 
-      def node_for(child, by_parent, depth)
+      def node_for(child, by_parent, claimed, depth)
+        claimed[child] = true
         {
           "title" => child.data["title"],
           "url" => child.url,
           "icon" => child.data["icon"],
           "parent" => child.data["parent"],
-          "children" => build_level(by_parent[child.data["title"]], child, by_parent, depth + 1)
+          "children" => build_level(
+            unclaimed_children(child, by_parent, claimed), child, by_parent, claimed, depth + 1
+          )
         }
+      end
+
+      # Exclude the node itself from its own children — a page whose
+      # `parent:` equals its own title (e.g. a subcategory named like
+      # its parent category) would otherwise contain itself and keep
+      # expanding until MAX_DEPTH. And the first claimant in tree order
+      # wins: two nodes sharing a title (the subcategory case) must not
+      # both gain the same children, or menus render them twice.
+      def unclaimed_children(child, by_parent, claimed)
+        kids = (by_parent[child.data["title"]] || []).reject { |k| claimed[k] || k.equal?(child) }
+        kids.each { |k| claimed[k] = true }
+        kids
       end
 
       def sort_level(list)

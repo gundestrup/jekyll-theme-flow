@@ -4,6 +4,8 @@ url: http://localhost:4000
 
 flow:
   layout: sidebar-left   # sidebar-left | sidebar-right | topnav | bare
+  # lcars: true          # optional LCARS skin — auto-selects sidebar-left
+                         # + data-theme="dark"; see README.LCARS.md
   # logo: /assets/images/logo.svg
   # logo_enabled: true
   # favicon: /assets/favicon.ico

@@ -1,12 +1,18 @@
 {%- comment -%}
   Recursive nav tree. include.pages = array of pages at this level.
+  include.depth is bounded to match NavGenerator::MAX_DEPTH and protect
+  fallback consumers from parent cycles longer than a direct self-link.
   Children are matched via `parent: <parent title>` front matter.
   Auto-opens when the current page is this node, a child (`parent`),
-  or a grandchild (`grand_parent`). Sorting is just-the-docs parity:
+  a grandchild (`grand_parent`), or any deeper ancestor — detected by
+  URL prefix, so migrated trees work without `grand_parent:` front
+  matter. Sorting is just-the-docs parity:
   `nav_order` pages first, then unordered pages by title; a parent can
   flip its children with `child_nav_order: reversed`, `desc`, or
   `descending`.
 {%- endcomment -%}
+{%- assign nav_depth = include.depth | default: 0 | plus: 0 -%}
+{%- if nav_depth <= 8 -%}
 <ul class="menu-list">
   {%- for p in include.pages -%}
   {%- comment -%}
@@ -17,20 +23,46 @@
   {%- endcomment -%}
   {%- assign kids = p.children -%}
   {%- if kids == nil -%}
-    {%- assign kids_all = site.html_pages | where: "parent", p.title | where_exp: "k", "k.nav_exclude != true" -%}
-    {%- assign kids_ordered = kids_all | where_exp: "k", "k.nav_order" | sort: "nav_order" -%}
-    {%- assign kids_unordered = kids_all | where_exp: "k", "k.nav_order == nil" | sort_natural: "title" -%}
-    {%- assign kids = kids_ordered | concat: kids_unordered -%}
-    {%- if p.child_nav_order == "reversed" or p.child_nav_order == "desc" or p.child_nav_order == "descending" %}{% assign kids = kids | reverse %}{% endif -%}
+    {%- if nav_depth < 8 -%}
+      {%- assign nav_pool = include.nav_pool -%}
+      {%- if nav_pool == nil -%}
+        {%- assign nav_pool = site.html_pages -%}
+        {%- for collection in site.collections -%}
+          {%- if collection.label != "posts" and collection.output -%}
+            {%- assign nav_docs = collection.docs
+              | where_exp: "d", "site.unpublished or d.published != false"
+              | where_exp: "d", "site.future or d.date <= site.time" -%}
+            {%- assign nav_pool = nav_pool | concat: nav_docs -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+      {%- assign kids_all = nav_pool | where: "parent", p.title | where_exp: "k", "k.nav_exclude != true" | where_exp: "k", "k.url != p.url" -%}
+      {%- assign kids_ordered = kids_all | where_exp: "k", "k.nav_order" | sort: "nav_order" -%}
+      {%- assign kids_unordered = kids_all | where_exp: "k", "k.nav_order == nil" | sort_natural: "title" -%}
+      {%- assign kids = kids_ordered | concat: kids_unordered -%}
+      {%- if p.child_nav_order == "reversed" or p.child_nav_order == "desc" or p.child_nav_order == "descending" %}{% assign kids = kids | reverse %}{% endif -%}
+    {%- else -%}
+      {%- assign kids = "" | split: "" -%}
+    {%- endif -%}
   {%- endif -%}
-  {%- assign is_active = false -%}
-  {%- if p.url == page.url or page.parent == p.title -%}{%- assign is_active = true -%}{%- endif -%}
+  {%- assign is_current = false -%}
+  {%- if p.url == page.url -%}{%- assign is_current = true -%}{%- endif -%}
+  {%- assign is_active = is_current -%}
+  {%- assign plen = p.url | size -%}
+  {%- assign url_prefix = page.url | slice: 0, plen -%}
+  {%- if p.url == page.url or page.parent == p.title -%}
+    {%- assign is_active = true -%}
+  {%- elsif p.url and p.url != "/" and url_prefix == p.url -%}
+    {%- comment -%}URL-prefix ancestor: part of the active trail at any
+    depth, no grand_parent/ancestor front matter required.{%- endcomment -%}
+    {%- assign is_active = true -%}
+  {%- endif -%}
   {%- if kids.size > 0 -%}
   {%- assign start_open = false -%}
   {%- if is_active or page.parent == p.title or page.grand_parent == p.title -%}{%- assign start_open = true -%}{%- endif %}
   <li x-data="{ open: {{ start_open }} }">
     <div class="is-flex is-justify-content-space-between is-align-items-center">
-      <a href="{{ p.url | relative_url | escape }}"{% if is_active %} class="is-active"{% endif %}>
+      <a href="{{ p.url | relative_url | escape }}"{% if is_active %} class="is-active"{% endif %}{% if is_current %} aria-current="page"{% endif %}>
         {%- if p.icon %}<span class="icon">{% icon p.icon %}</span> {% endif -%}
         {{- p.title | escape -}}
       </a>
@@ -42,14 +74,16 @@
       </button>
     </div>
     <div x-show="open" x-cloak>
-      {% include nav_tree.html pages=kids %}
+      {%- assign child_depth = nav_depth | plus: 1 -%}
+      {% include nav_tree.html pages=kids nav_pool=nav_pool depth=child_depth %}
     </div>
   </li>
   {%- else -%}
-  <li><a href="{{ p.url | relative_url | escape }}"{% if is_active %} class="is-active"{% endif %}>
+  <li><a href="{{ p.url | relative_url | escape }}"{% if is_active %} class="is-active"{% endif %}{% if is_current %} aria-current="page"{% endif %}>
     {%- if p.icon %}<span class="icon">{% icon p.icon %}</span> {% endif -%}
     {{- p.title | escape -}}
   </a></li>
   {%- endif -%}
   {%- endfor %}
 </ul>
+{%- endif -%}

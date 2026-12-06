@@ -1,0 +1,35 @@
+{%- comment -%}
+Resolves the effective layout shell and the LCARS skin state for this
+render. `default.html` includes this first and uses `flow_variant` for
+shell selection; head/sidebar re-include it (idempotent).
+
+The LCARS skin only exists for the sidebar-left shell, so enabling
+`flow.lcars` auto-selects that shell site-wide — an explicit
+`flow.layout` is overridden (the LCARS frame can't render under
+topnav/sidebar-right/bare), and the plugin logs a warning when it does.
+A per-page or per-layout `flow_layout:` still wins for that page — the
+escape hatch for chromeless pages — and `flow.theme: light` opts the
+skin out entirely (layout is then left untouched).
+
+  flow_variant    — resolved shell: topnav | sidebar-left |
+                    sidebar-right | bare
+  flow_lcars_on   — truthy: emit chrome markup and link the skin assets
+  flow_data_theme — value for <html data-theme>; lcars implies "dark"
+                    when `flow.theme` is unset or `auto`
+{%- endcomment -%}
+{%- assign flow_site_layout = site.flow.layout | default: "sidebar-left" -%}
+{%- if site.flow.lcars and site.flow.theme != "light" -%}
+  {%- assign flow_site_layout = "sidebar-left" -%}
+{%- endif -%}
+{%- assign flow_variant = page.flow_layout | default: layout.flow_layout | default: flow_site_layout -%}
+{%- if page.nav_enabled == false or page.nav_enabled == nil and site.nav_enabled == false -%}
+  {%- assign flow_variant = "bare" -%}
+{%- endif -%}
+{%- assign flow_lcars_on = false -%}
+{%- if site.flow.lcars and flow_variant == "sidebar-left" and site.flow.theme != "light" -%}
+  {%- assign flow_lcars_on = true -%}
+{%- endif -%}
+{%- assign flow_data_theme = site.flow.theme -%}
+{%- if flow_lcars_on and flow_data_theme != "light" and flow_data_theme != "dark" -%}
+  {%- assign flow_data_theme = "dark" -%}
+{%- endif -%}

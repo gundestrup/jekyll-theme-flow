@@ -1,0 +1,75 @@
+{%- comment -%}LCARS contextual sidebar: the left column shows the current
+top-level section's subtree (the "left-menu" of the lcars-app-container
+pattern). The section root itself is the first element; children render
+via the theme's nav_tree on precomputed flow_nav hash nodes — live
+parent-scans are avoided because self-parented pages (a child whose
+title equals its parent's title) would recurse forever.
+--lcars-nav is set once here so the whole column carries the section's
+color.{%- endcomment -%}
+{%- assign nav_roots = site.data.flow_nav.roots -%}
+{%- unless nav_roots -%}
+  {%- assign nav_all = site.html_pages | where_exp: "p", "p.title" | where_exp: "p", "p.nav_exclude != true" | where_exp: "p", "p.parent == nil" -%}
+  {%- assign nav_ordered = nav_all | where_exp: "p", "p.nav_order" | sort: "nav_order" -%}
+  {%- assign nav_unordered = nav_all | where_exp: "p", "p.nav_order == nil" | sort_natural: "title" -%}
+  {%- assign nav_roots = nav_ordered | concat: nav_unordered -%}
+{%- endunless -%}
+
+{%- comment %}Walk the parent chain to the top-level section TITLE.
+`parent:` matches on title, so lookup by title among nav pages.{%- endcomment %}
+{%- assign section_title = page.title -%}
+{%- assign up_title = page.parent -%}
+{%- if up_title -%}
+  {%- assign nav_pool = site.html_pages | concat: site.documents -%}
+  {%- for hop in (1..6) -%}
+    {%- if up_title -%}
+      {%- assign up = site.data.flow_nav.index[up_title] -%}
+      {%- unless up -%}
+        {%- assign up = nav_pool | where: "title", up_title | first -%}
+      {%- endunless -%}
+      {%- if up -%}
+        {%- assign section_title = up.title -%}
+        {%- assign up_title = up.parent -%}
+      {%- else -%}
+        {%- assign up_title = nil -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- elsif page.categories -%}
+  {%- comment %}Posts have no parent — use the first category.{%- endcomment %}
+  {%- assign cat0 = page.categories | first | downcase -%}
+  {%- for r in nav_roots -%}
+    {%- assign rt = r.title | downcase -%}
+    {%- if rt == cat0 -%}{% assign section_title = r.title %}{% endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- comment %}Resolve to a nav node (hash with precomputed children).
+Non-nav pages (404, search...) get no subtree — the column shows just
+the page itself as a single element.{%- endcomment %}
+{%- assign section = site.data.flow_nav.index[section_title] -%}
+{%- assign kids = section.children -%}
+{%- if kids == nil -%}{%- assign kids = "" | split: "," -%}{%- endif -%}
+{%- unless section -%}{%- assign section = page -%}{%- endunless -%}
+
+{%- comment %}Section index among nav roots → its element color.{%- endcomment %}
+{%- assign el_colors = "periwinkle,anakiwa,atomic-tangerine,melrose,orange-peel,lilac" | split: "," -%}
+{%- assign sec_color = "anakiwa" -%}
+{%- for r in nav_roots -%}
+  {%- if r.title == section.title -%}
+    {%- assign ci = forloop.index0 | modulo: 6 -%}
+    {%- assign sec_color = el_colors[ci] -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<nav class="menu px-4 pb-4" aria-label="section navigation" style="--lcars-nav: var(--lcars-{{ sec_color }});">
+  {%- assign splen = section.url | size -%}
+  {%- assign sec_prefix = page.url | slice: 0, splen -%}
+  <ul class="menu-list">
+    <li><a href="{{ section.url | relative_url | escape }}"{% if section.url == page.url or section.url != "/" and sec_prefix == section.url %} class="is-active" aria-current="{% if section.url == page.url %}page{% else %}location{% endif %}"{% endif %}>{{ section.title | escape }}</a></li>
+  </ul>
+  {%- if kids.size > 0 %}{% include nav_tree.html pages=kids %}{% endif -%}
+</nav>
+{%- capture flow_nav_footer -%}{% include nav_footer_custom.html %}{%- endcapture -%}
+{%- if flow_nav_footer != "" -%}
+<div class="flow-sidebar-footer px-4 pb-4 is-size-7">{{ flow_nav_footer }}</div>
+{%- endif %}

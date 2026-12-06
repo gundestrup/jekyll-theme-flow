@@ -1,3 +1,5 @@
+{%- include lcars_enabled.html -%}
+{%- if flow_lcars_on %}{% include sidebar_lcars.html %}{% else %}
 <div class="p-4">
   <a class="is-size-5 has-text-weight-semibold" href="{{ '/' | relative_url }}">
     {%- if site.flow.logo and site.flow.logo_enabled != false %}<img class="flow-brand-icon" src="{{ site.flow.logo | relative_url | escape }}" alt="">{% endif %}
@@ -7,12 +9,21 @@
 <nav class="menu px-4 pb-4" aria-label="site navigation">
   {%- assign nav_roots = site.data.flow_nav.roots -%}
   {%- unless nav_roots -%}
-    {%- assign nav_all = site.html_pages | where_exp: "p", "p.title" | where_exp: "p", "p.nav_exclude != true" | where_exp: "p", "p.parent == nil" -%}
+    {%- assign nav_pool = site.html_pages -%}
+    {%- for collection in site.collections -%}
+      {%- if collection.label != "posts" and collection.output -%}
+        {%- assign nav_docs = collection.docs
+          | where_exp: "d", "site.unpublished or d.published != false"
+          | where_exp: "d", "site.future or d.date <= site.time" -%}
+        {%- assign nav_pool = nav_pool | concat: nav_docs -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign nav_all = nav_pool | where_exp: "p", "p.title" | where_exp: "p", "p.nav_exclude != true" | where_exp: "p", "p.parent == nil" -%}
     {%- assign nav_ordered = nav_all | where_exp: "p", "p.nav_order" | sort: "nav_order" -%}
     {%- assign nav_unordered = nav_all | where_exp: "p", "p.nav_order == nil" | sort_natural: "title" -%}
     {%- assign nav_roots = nav_ordered | concat: nav_unordered -%}
   {%- endunless -%}
-  {% include nav_tree.html pages=nav_roots %}
+  {% include nav_tree.html pages=nav_roots nav_pool=nav_pool %}
   {%- if site.nav_external_links -%}
   <ul class="menu-list">
     {%- for link in site.nav_external_links -%}
@@ -28,3 +39,4 @@
 {%- if flow_nav_footer != "" -%}
 <div class="flow-sidebar-footer px-4 pb-4 is-size-7">{{ flow_nav_footer }}</div>
 {%- endif %}
+{% endif -%}

@@ -1,11 +1,8 @@
 ---
 ---
-{%- assign flow_variant = page.flow_layout | default: layout.flow_layout | default: site.flow.layout | default: "sidebar-left" -%}
-{%- if page.nav_enabled == false or page.nav_enabled == nil and site.nav_enabled == false -%}
-  {%- assign flow_variant = "bare" -%}
-{%- endif -%}
+{%- include lcars_enabled.html -%}
 <!doctype html>
-<html lang="{{ page.lang | default: site.lang | default: "en" | escape }}"{% if site.flow.theme == "light" or site.flow.theme == "dark" %} data-theme="{{ site.flow.theme | escape }}"{% endif %}>{% comment %}<!-- //NOSONAR --> Web:PageWithoutTitleCheck: <title> is rendered by {% seo %} inside _includes/head.html, which the SonarCloud Web analyzer cannot follow{% endcomment %}
+<html lang="{{ page.lang | default: site.lang | default: "en" | escape }}"{% if flow_data_theme == "light" or flow_data_theme == "dark" %} data-theme="{{ flow_data_theme | escape }}"{% endif %}>{% comment %}<!-- //NOSONAR --> Web:PageWithoutTitleCheck: <title> is rendered by {% seo %} inside _includes/head.html, which the SonarCloud Web analyzer cannot follow{% endcomment %}
 {% include head.html %}
 <body>
 <a class="skip-to-main" href="#main-content">Skip to main content</a>

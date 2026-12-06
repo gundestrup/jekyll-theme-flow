@@ -14,12 +14,13 @@
     <main class="section" id="main-content">
       <div class="content">
         {% include breadcrumbs.html %}
+        {% include title_heading.html %}
         {{ content }}
       </div>
       {% include children_toc.html %}
     </main>
   </div>
-  <aside class="column is-narrow flow-sidebar flow-right has-background-light" :class="{ 'is-hidden-mobile': !menu }" @click.outside="menu = false">
+  <aside class="column is-narrow flow-sidebar flow-right has-background-light is-hidden-mobile" :class="{ 'is-hidden-mobile': !menu }" @click.outside="menu = false">
     {% include sidebar.html %}
   </aside>
 </div>

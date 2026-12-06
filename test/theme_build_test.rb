@@ -231,6 +231,7 @@ class ThemeBuildTest < Minitest::Test
     jekyll_build(config: config, files: files) do |site|
       child = site.pages.find { |p| p.url == "/child.html" }.output
       assert_includes child, 'href="/section.html" class="is-active"'
+      assert_includes child, 'href="/child.html" class="is-active" aria-current="page"'
 
       home = site.pages.find { |p| p.url == "/" }.output
       assert_includes home, "icon icon-home"
