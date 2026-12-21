@@ -148,7 +148,7 @@ class ThemeBuildTest < Minitest::Test
       html = site.pages.find { |p| p.url == "/" }.output
 
       assert_equal 2, html.scan('style="--flow-depth: 1"').size
-      refute_includes html, '--flow-depth: 2'
+      refute_includes html, "--flow-depth: 2"
     end
   end
 
