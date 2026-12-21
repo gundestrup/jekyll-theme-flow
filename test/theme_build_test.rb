@@ -118,6 +118,11 @@ class ThemeBuildTest < Minitest::Test
       assert_includes css, "--bulma-menu-nested-list-padding-left"
       assert_includes css, ".flow-nav-row"
       assert_match(/width:\s*max-content/, css)
+      assert_match(/\.flow-nav \.flow-nav-row > button \{[^}]*width: auto/, css)
+      assert_includes css, "--bulma-menu-item-selected-color-l"
+      assert_match(/\.breadcrumb \{[^}]*--bulma-breadcrumb-item-separator-color/, css)
+      assert_match(/\.breadcrumb li\.is-active a/, css)
+      assert_match(/\.breadcrumb li . li[^}]*margin-top: 0/, css)
       assert_match(/min-width:\s*min\(18rem, ?85vw\)/, css)
     end
   end
@@ -151,6 +156,36 @@ class ThemeBuildTest < Minitest::Test
 
       assert_equal 2, html.scan('style="--flow-depth: 1"').size
       refute_includes html, "--flow-depth: 2"
+    end
+  end
+
+  def test_nested_sublevel_branches_still_render_a_styled_caret_row
+    nested_files = jekyll_files do
+      file "index.md" do
+        frontmatter("layout" => "default", "title" => "Home")
+        contents "Home"
+      end
+      file "level1.md" do
+        frontmatter("layout" => "default", "title" => "Level1")
+        contents "Level 1"
+      end
+      file "level2.md" do
+        frontmatter("layout" => "default", "title" => "Level2", "parent" => "Level1")
+        contents "Level 2"
+      end
+      file "level3.md" do
+        frontmatter("layout" => "default", "title" => "Level3", "parent" => "Level2")
+        contents "Level 3"
+      end
+    end
+
+    jekyll_build(config: config, files: nested_files) do |site|
+      html = site.pages.find { |p| p.url == "/level3.html" }.output
+      css = File.read(File.join(site.dest, "assets/css/theme.css"))
+
+      assert_equal 2, html.scan('class="flow-nav-row is-relative"').size
+      assert_match(/\.flow-nav \.flow-nav-row \{[^}]*--bulma-menu-item-h/, css)
+      assert_includes css, ".flow-nav .flow-nav-row > a.is-active + button"
     end
   end
 

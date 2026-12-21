@@ -2,6 +2,20 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.5.4] - 2026-12-21
+
+### Fixed
+
+- Sidebar expander caret sits at the right end of the row and uses Bulma's
+  menu item color at every nesting level, switching to the selected/inverted
+  color on active rows (including hover/focus). Bulma's `.menu-list button`
+  width/display overrides had pushed the overlaid icon to the start of the
+  label.
+- Breadcrumb separator and active item are readable and on one line: the
+  separator uses `--bulma-text-weak`, the active item uses
+  `--bulma-text-strong`, and the `.content li + li` margin is reset so
+  breadcrumb items share the same baseline.
+
 ## [0.5.3] - 2026-12-21
 
 ### Fixed

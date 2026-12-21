@@ -303,10 +303,54 @@ svg.icon {
   padding-right: 2rem;
 }
 
+.flow-nav .flow-nav-row {
+  color: hsl(
+    var(--bulma-menu-item-h),
+    var(--bulma-menu-item-s),
+    var(--bulma-menu-item-color-l)
+  );
+}
+
 .flow-nav .flow-nav-row > button {
   position: absolute;
   top: 50%;
   right: 0;
   z-index: 1;
+  display: inline-flex;
+  width: auto;
+  padding: 0.25rem 0.5rem;
+  color: inherit;
   transform: translateY(-50%);
+}
+
+.flow-nav .flow-nav-row > button .icon,
+.flow-nav .flow-nav-row > button svg {
+  color: inherit;
+}
+
+.flow-nav .flow-nav-row > a.is-active + button,
+.flow-nav .flow-nav-row > a.is-active + button:hover,
+.flow-nav .flow-nav-row > a.is-active + button:focus-visible {
+  color: hsl(
+    var(--bulma-menu-item-selected-h),
+    var(--bulma-menu-item-selected-s),
+    var(--bulma-menu-item-selected-color-l)
+  );
+}
+
+// Breadcrumbs: Bulma defaults the separator to the very light border color
+// and styles the active item as a link; make both readable/active (JTD parity).
+.breadcrumb {
+  --bulma-breadcrumb-item-separator-color: var(--bulma-text-weak);
+}
+
+.breadcrumb li.is-active a {
+  color: var(--bulma-text-strong);
+}
+
+// Bulma's .content li + li margin drops the second breadcrumb item
+// below the first (the breadcrumb lives inside .content in the shells).
+.breadcrumb li + li,
+.content .breadcrumb li + li {
+  margin-top: 0;
 }
