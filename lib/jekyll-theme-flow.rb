@@ -18,9 +18,9 @@ require "jekyll/theme_flow/version"
 #   flow.sitemap: false                  - drop the sitemap generator
 #   flow.archive.sitemap_exclude: false  - keep archived pages in sitemap.xml
 #
-# It also injects default config keys the user can still override —
-# currently `sass.quiet_deps`, which hides deprecation noise from
-# vendored Bulma while keeping warnings from site Sass visible.
+# It also defaults `sass.quiet_deps` (hides deprecation noise from vendored
+# Bulma). The default lives in the theme's _config.yml; the hook below only
+# covers sites that set `ignore_theme_config: true`.
 
 Jekyll::Hooks.register :site, :after_init do |site|
   sass = (site.config["sass"] ||= {})

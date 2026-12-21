@@ -30,7 +30,7 @@ Gem::Specification.new do |spec|
   spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
 
   spec.files = Dir["assets/**/*", "lib/**/*", "_includes/**/*", "_layouts/**/*", "_sass/**/*",
-                   "purgecss.config.js", "CHANGELOG.md", "LICENSE.txt", "README.md"]
+                   "_config.yml", "purgecss.config.js", "CHANGELOG.md", "LICENSE.txt", "README.md"]
                .select { |path| File.file?(path) }
 
   spec.required_ruby_version = ">= 3.3"

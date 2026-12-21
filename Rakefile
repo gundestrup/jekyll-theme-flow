@@ -5,6 +5,7 @@ require "rubocop/rake_task"
 require "bundler/audit/task"
 require "bundler/gem_tasks"
 require "rubygems/package"
+require "yaml"
 
 Rake::TestTask.new(:test) do |t|
   t.libs = %w[lib test]
@@ -15,6 +16,7 @@ Bundler::Audit::Task.new
 
 GEMSPEC = "jekyll-theme-flow.gemspec"
 VERSION_FILE = File.expand_path("lib/jekyll/theme_flow/version.rb", __dir__)
+DEMO_CONFIG = "_config.yml,_config_demo.yml"
 
 namespace :version do
   task :show do
@@ -62,12 +64,15 @@ task :package do
                 _includes/lcars_enabled.html _includes/lcars_header.html
                 _includes/sidebar_lcars.html
                 lib/jekyll/theme_flow/purgecss.rb purgecss.config.js
-                _sass/flow.scss assets/css/theme.scss
+                _sass/flow.scss assets/css/theme.scss _config.yml
                 assets/css/lcars.css assets/css/lcars-skin.css
                 assets/fonts/antonio-400-700.woff2 assets/js/alpine.min.js]
   abort "Gem missing: #{(required - contents).join(', ')}" unless (required - contents).empty?
   demo_pages = contents.grep(/\.md\z/) - %w[README.md CHANGELOG.md]
   abort "Demo pages must not ship in a theme gem: #{demo_pages.join(', ')}" unless demo_pages.empty?
+  # Jekyll merges a theme's _config.yml into every consumer site.
+  site_keys = YAML.safe_load_file("_config.yml").keys & %w[title description url baseurl plugins]
+  abort "Site settings in the theme's _config.yml: #{site_keys.join(', ')}" unless site_keys.empty?
 end
 
 task :semgrep do
@@ -83,12 +88,12 @@ task "version:pre_release" => %i[ci version:check_changelog]
 
 desc "Build the demo site"
 task :demo_build do
-  sh "bundle exec jekyll build"
+  sh "bundle exec jekyll build --config #{DEMO_CONFIG}"
 end
 
 desc "Serve the demo site"
 task :serve do
-  sh "bundle exec jekyll serve"
+  sh "bundle exec jekyll serve --config #{DEMO_CONFIG}"
 end
 
 task default: :quick

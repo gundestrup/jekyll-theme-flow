@@ -1,0 +1,54 @@
+# Demo site settings (this repository's own pages). Build the demo with both
+# files: `bundle exec rake serve` / `rake demo_build`, or
+#   bundle exec jekyll serve --config _config.yml,_config_demo.yml
+# Not shipped in the gem: `_config.yml` holds the theme defaults that every
+# site using the theme inherits.
+
+title: Flow Demo
+description: Demo site for jekyll-theme-flow
+url: http://localhost:4000
+
+flow:
+  layout: sidebar-left   # sidebar-left | sidebar-right | topnav | bare
+  # lcars: true          # optional LCARS skin — auto-selects sidebar-left
+                         # + data-theme="dark"; see README.LCARS.md
+  # logo: /assets/images/logo.svg
+  # logo_enabled: true
+  # favicon: /assets/favicon.ico
+  # favicon_enabled: true
+  # search_placeholder: Search
+
+# Icons via jekyll-icon-flow — {% icon %} / {% icon_lucide %} /
+# {% icon_simple %} / {% icon_custom %}
+icon_flow:
+  pack: lucide            # default pack for {% icon %}
+  # enabled: true         # false = icon tags render nothing
+  # custom_dir: assets/icons/custom
+
+client_search:
+  enabled: true
+  engine: minisearch
+  include_pages: true
+  dropdown:
+    enabled: true
+    redirect_url: /search/
+
+plugins:
+  - jekyll-client-search
+  - jekyll-icon-flow
+  - jekyll-theme-flow   # loads the archive sitemap hook + auto-loads jekyll-sitemap
+
+# Keep the gemspec out of _site — a stale copy there makes Bundler
+# resolve the path gem from _site instead of the repo root.
+exclude:
+  - jekyll-theme-flow.gemspec
+
+# Archive convention: pages under archive/ get layout + sitemap/nav
+# exclusion via front-matter defaults (see README "Archiving pages").
+defaults:
+  - scope:
+      path: "archive"
+    values:
+      layout: archive
+      sitemap: false
+      nav_exclude: true

@@ -1,48 +1,10 @@
-title: Flow Demo
-description: Demo site for jekyll-theme-flow
-url: http://localhost:4000
+# Theme defaults: shipped in the gem and merged into every site that uses
+# `theme: jekyll-theme-flow` (a site's own settings win). Keep site-specific
+# and demo settings out of here — they belong in _config_demo.yml.
 
-flow:
-  layout: sidebar-left   # sidebar-left | sidebar-right | topnav | bare
-  # lcars: true          # optional LCARS skin — auto-selects sidebar-left
-                         # + data-theme="dark"; see README.LCARS.md
-  # logo: /assets/images/logo.svg
-  # logo_enabled: true
-  # favicon: /assets/favicon.ico
-  # favicon_enabled: true
-  # search_placeholder: Search
-
-# Icons via jekyll-icon-flow — {% icon %} / {% icon_lucide %} /
-# {% icon_simple %} / {% icon_custom %}
-icon_flow:
-  pack: lucide            # default pack for {% icon %}
-  # enabled: true         # false = icon tags render nothing
-  # custom_dir: assets/icons/custom
-
-client_search:
-  enabled: true
-  engine: minisearch
-  include_pages: true
-  dropdown:
-    enabled: true
-    redirect_url: /search/
-
-plugins:
-  - jekyll-client-search
-  - jekyll-icon-flow
-  - jekyll-theme-flow   # loads the archive sitemap hook + auto-loads jekyll-sitemap
-
-# Keep the gemspec out of _site — a stale copy there makes Bundler
-# resolve the path gem from _site instead of the repo root.
-exclude:
-  - jekyll-theme-flow.gemspec
-
-# Archive convention: pages under archive/ get layout + sitemap/nav
-# exclusion via front-matter defaults (see README "Archiving pages").
-defaults:
-  - scope:
-      path: "archive"
-    values:
-      layout: archive
-      sitemap: false
-      nav_exclude: true
+# Hide deprecation noise from vendored Bulma; warnings from site Sass stay
+# visible, and a site's own `sass:` keys win. Set here rather than in a hook:
+# Jekyll empties .jekyll-cache when site.config changes after the site is
+# created.
+sass:
+  quiet_deps: true

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "tmpdir"
 
 # Full-build coverage: a real site consuming the theme end to end —
 # layout dispatch, nav tree, search chrome, and icon tags are all
@@ -343,6 +344,39 @@ class ThemeBuildTest < Minitest::Test
     overridden = config.merge("sass" => { "quiet_deps" => false })
     jekyll_build(config: overridden, files: files) do |site|
       assert_equal false, site.config.dig("sass", "quiet_deps")
+    end
+  end
+
+  # The theme's defaults come from its _config.yml, merged before the site
+  # exists. Changing site.config later (after_init) made Jekyll's two config
+  # checks disagree, so every build emptied .jekyll-cache.
+  def test_keeps_jekyll_cache_between_builds
+    Dir.mktmpdir("flow-cache") do |dir|
+      site_config = Jekyll.configuration(config.merge("source" => dir, "quiet" => true,
+                                                      "destination" => File.join(dir, "_site")))
+      clears = 0
+      original = Jekyll::Cache.method(:clear)
+      Jekyll::Cache.define_singleton_method(:clear) do
+        clears += 1
+        original.call
+      end
+      begin
+        2.times { Jekyll::Site.new(site_config).reset }
+      ensure
+        Jekyll::Cache.define_singleton_method(:clear, original)
+      end
+
+      assert_equal true, Jekyll::Site.new(site_config).config.dig("sass", "quiet_deps")
+      assert_operator clears, :<=, 1, "only the first build may empty Jekyll's cache"
+    end
+  end
+
+  def test_theme_config_ships_no_demo_settings
+    bare = config.except("title", "icon_flow", "client_search")
+    jekyll_build(config: bare, files: files) do |site|
+      refute_equal "Flow Demo", site.config["title"]
+      assert_nil site.config["icon_flow"]
+      assert_nil site.config.dig("client_search", "include_pages")
     end
   end
 

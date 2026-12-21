@@ -2,6 +2,25 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.5.5] - 2026-12-21
+
+### Fixed
+
+- Jekyll emptied `.jekyll-cache` on every build of a site using the theme: the
+  `sass.quiet_deps` default was added to `site.config` after the site was
+  created, so Jekyll's two configuration checks always disagreed. The default
+  now comes from the theme's `_config.yml`, which ships in the gem and is merged
+  before the site exists (a site's own `sass:` keys still win).
+
+### Changed
+
+- The demo site's settings moved from `_config.yml` to `_config_demo.yml`
+  (not shipped); `rake serve` / `rake demo_build` use both files. `_config.yml`
+  now holds only theme defaults. Sites that load the theme from a local path
+  used to inherit the demo's `client_search` and `icon_flow` settings; set
+  `client_search.include_pages` and `icon_flow.pack` in the site if you relied
+  on them.
+
 ## [0.5.4] - 2026-12-21
 
 ### Fixed

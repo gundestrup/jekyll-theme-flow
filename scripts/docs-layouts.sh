@@ -16,7 +16,7 @@ mkdir -p "$dir" tmp
 for variant in sidebar-left sidebar-right topnav bare; do
   # baseurl = absolute _site path so file:// resolves relative_url links.
   printf 'baseurl: "%s"\nflow:\n  layout: %s\n' "$site" "$variant" > "$tmp"
-  bundle exec jekyll build --quiet --config _config.yml,"$tmp" --destination "$site"
+  bundle exec jekyll build --quiet --config _config.yml,_config_demo.yml,"$tmp" --destination "$site"
   if ! "$chrome" --headless=new --disable-gpu --hide-scrollbars \
     --screenshot="$dir/layout-$variant.png" --window-size=1200,800 \
     "file://$site/index.html" >/dev/null 2>&1; then

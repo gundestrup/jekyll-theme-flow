@@ -504,7 +504,7 @@ default UI stays the plain Bulma look.
 ```bash
 bundle install
 bundle exec rake ci        # RuboCop, audit, Semgrep, real-site tests and gem contents
-bundle exec jekyll serve   # demo pages in repo root
+bundle exec rake serve     # demo pages in repo root (_config.yml + _config_demo.yml)
 ```
 
 The theme's Ruby code in `lib/` is exercised through real consumer-site Jekyll
