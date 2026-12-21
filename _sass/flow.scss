@@ -12,7 +12,9 @@
 }
 
 .flow-sidebar {
-  width: 18rem;
+  width: max-content;
+  min-width: min(18rem, 85vw);
+  max-width: min(32rem, 85vw);
   flex-shrink: 0;
 }
 

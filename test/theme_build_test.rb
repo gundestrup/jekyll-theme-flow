@@ -117,6 +117,8 @@ class ThemeBuildTest < Minitest::Test
       assert_includes css, "--bulma-menu-nested-list-margin"
       assert_includes css, "--bulma-menu-nested-list-padding-left"
       assert_includes css, ".flow-nav-row"
+      assert_match(/width:\s*max-content/, css)
+      assert_match(/min-width:\s*min\(18rem, ?85vw\)/, css)
     end
   end
 

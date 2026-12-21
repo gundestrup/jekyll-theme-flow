@@ -2,6 +2,14 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.5.3] - 2026-12-21
+
+### Fixed
+
+- Sidebar width scales to its content (`width: max-content`, min 18rem,
+  capped at 32rem / 85vw) instead of wrapping or clipping long/nested menu
+  items in a fixed 18rem column.
+
 ## [0.5.2] - 2026-12-21
 
 ### Fixed
