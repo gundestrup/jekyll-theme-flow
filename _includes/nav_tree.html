@@ -13,7 +13,7 @@
 {%- endcomment -%}
 {%- assign nav_depth = include.depth | default: 0 | plus: 0 -%}
 {%- if nav_depth <= 8 -%}
-<ul class="menu-list">
+<ul class="menu-list" style="--flow-depth: {{ nav_depth }}">
   {%- for p in include.pages -%}
   {%- comment -%}
     Fast path: when the theme is plugin-loaded, NavGenerator fills
@@ -61,7 +61,7 @@
   {%- assign start_open = false -%}
   {%- if is_active or page.parent == p.title or page.grand_parent == p.title -%}{%- assign start_open = true -%}{%- endif %}
   <li x-data="{ open: {{ start_open }} }">
-    <div class="is-flex is-justify-content-space-between is-align-items-center">
+    <div class="flow-nav-row is-relative">
       <a href="{{ p.url | relative_url | escape }}"{% if is_active %} class="is-active"{% endif %}{% if is_current %} aria-current="page"{% endif %}>
         {%- if p.icon %}<span class="icon">{% icon p.icon %}</span> {% endif -%}
         {{- p.title | escape -}}

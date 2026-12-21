@@ -105,6 +105,21 @@ class ThemeBuildTest < Minitest::Test
     end
   end
 
+  def test_sidebar_menu_highlight_rows_are_full_width
+    jekyll_build(config: config, files: files) do |site|
+      child = site.pages.find { |p| p.url == "/child.html" }.output
+
+      assert_includes child, 'class="menu flow-nav px-4 pb-4"'
+      assert_includes child, 'class="flow-nav-row is-relative"'
+      assert_includes child, 'style="--flow-depth: 1"'
+
+      css = File.read(File.join(site.dest, "assets/css/theme.css"))
+      assert_includes css, "--bulma-menu-nested-list-margin"
+      assert_includes css, "--bulma-menu-nested-list-padding-left"
+      assert_includes css, ".flow-nav-row"
+    end
+  end
+
   def test_renders_topnav_layout_as_navbar_without_sidebar
     jekyll_build(config: config, files: files) do |site|
       nav_page = site.pages.find { |p| p.url == "/nav-page.html" }.output

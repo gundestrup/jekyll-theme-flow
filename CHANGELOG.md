@@ -2,6 +2,17 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.5.1] - 2026-12-21
+
+### Fixed
+
+- Sidebar menu highlights are full-width for every item: the expander button
+  is overlaid instead of shrinking the parent link, and Bulma's menu CSS
+  variables (`--bulma-menu-nested-list-margin`/`-padding-left`,
+  `--bulma-menu-list-border-left`) plus depth-based link padding replace the
+  inset nested list box, so top-level, parent and nested rows share the same
+  highlight width.
+
 ## [0.5.0] - 2026-12-21
 
 ### Added

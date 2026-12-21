@@ -279,3 +279,32 @@ svg.icon {
     left: auto;
   }
 }
+
+// Sidebar nav: keep every menu item's highlight full-width (Bulma's
+// .menu-list a is width:100% by design). Bulma's nested-list margin is
+// .75em on all sides by default (which insets nested highlights) and its
+// nested list padding shrinks the link box; use zero margin/padding on the
+// nested list and indent the link text instead. The expander button is
+// overlaid so the parent link itself spans the whole row.
+.flow-nav {
+  --bulma-menu-list-border-left: none;
+  --bulma-menu-nested-list-margin: 0.25em 0;
+  --bulma-menu-nested-list-padding-left: 0;
+  --flow-nav-indent: 0.75em;
+}
+
+.flow-nav .menu-list a {
+  padding-left: calc(var(--flow-nav-indent) * (1 + var(--flow-depth, 0)));
+}
+
+.flow-nav .flow-nav-row > a {
+  padding-right: 2rem;
+}
+
+.flow-nav .flow-nav-row > button {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 1;
+  transform: translateY(-50%);
+}
