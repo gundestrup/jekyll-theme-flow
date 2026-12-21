@@ -235,3 +235,47 @@ svg.icon {
   background: var(--bulma-warning-soft);
   border-color: var(--bulma-warning-bold);
 }
+
+// Heading anchor links (flow.heading_anchors) — JTD-style permalinks.
+.content {
+  :is(h1, h2, h3, h4, h5, h6) {
+    position: relative;
+  }
+}
+
+.anchor-heading {
+  position: absolute;
+  top: 0;
+  left: -1.35em;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding-right: 0.25em;
+  color: var(--bulma-link);
+  text-decoration: none;
+
+  .icon {
+    width: 0.75em;
+    height: 0.75em;
+  }
+
+  svg {
+    visibility: hidden;
+  }
+}
+
+.anchor-heading:hover,
+.anchor-heading:focus,
+.content :is(h1, h2, h3, h4, h5, h6):hover > .anchor-heading,
+.content :is(h1, h2, h3, h4, h5, h6):focus-within > .anchor-heading {
+  svg {
+    visibility: visible;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .anchor-heading {
+    right: -0.25em;
+    left: auto;
+  }
+}

@@ -341,6 +341,8 @@ flow:
   table_wrap: true               # wrap tables in .table-container
 
   footer_text: "Powered by ..."  # optional footer line
+  footer_credit: true             # "This site uses Jekyll-Theme-Flow" link; false hides it
+  heading_anchors: false          # JTD-style permalink icon on markdown headings with ids
   nav_cache: true                # precompute nav tree once per build
                                  # (plugin-loaded only); false = live
                                  # Liquid scans
@@ -451,6 +453,8 @@ migrating mostly means swapping `theme:` and the Gemfile line:
 | `breadcrumbs: false` | Per-page opt-out of breadcrumbs (`flow.breadcrumbs: false` site-wide) |
 | `favicon_ico:` | Used as the favicon when `flow.favicon` is unset (`flow.favicon_enabled` still applies) |
 | `footer_content:` | Rendered as escaped plain text; use `footer_custom.html` for trusted markup |
+| JTD sidebar "This site uses Just the Docs" credit | Central footer renders "This site uses Jekyll-Theme-Flow" with a link to the repository (`flow.footer_credit: false` hides it) |
+| `heading_anchors:` | Opt-in `flow.heading_anchors: true` adds the JTD-style permalink anchor icon to markdown headings that carry an id (`.no_anchor` skips a heading; headings without an id are unchanged) |
 | `last_edit_timestamp:` / `last_edit_time_format:` | Aliases for `flow.last_edit` / `flow.last_edit_format`; `last_modified_date` front matter also feeds the timestamp |
 | `search_placeholder_custom` include | Overrides the search field placeholder (`flow.search_placeholder` is the config alternative) |
 | `{: .note}` `.new` `.important` `.warning` `.highlight` | Callout classes mapped onto Bulma colours |

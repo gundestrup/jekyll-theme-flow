@@ -4,7 +4,7 @@
     <div class="content">
       {% include breadcrumbs.html %}
       {% include title_heading.html %}
-      {{ content }}
+      {% include flow_content.html html=content %}
     </div>
     {% include children_toc.html %}
   </div>

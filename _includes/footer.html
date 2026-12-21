@@ -13,5 +13,8 @@
     <p>{{ site.title | escape }}{% if site.flow.footer_text %} · {{ site.flow.footer_text | escape }}{% endif %}</p>
     {%- if site.footer_content -%}<p>{{ site.footer_content | escape }}</p>{%- endif -%}
     {% include footer_custom.html %}
+    {%- if site.flow.footer_credit != false -%}
+    <p>This site uses <a href="https://github.com/gundestrup/jekyll-theme-flow">Jekyll-Theme-Flow</a></p>
+    {%- endif -%}
   </div>
 </footer>

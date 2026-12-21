@@ -2,6 +2,24 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.5.0] - 2026-12-21
+
+### Added
+
+- Optional heading anchor links (`flow.heading_anchors: true`, default off;
+  JTD `heading_anchors` parity): markdown headings that already carry an
+  id get the standard permalink anchor icon (`.anchor-heading`, hidden
+  until hover/focus, `aria-labelledby` pointing at the heading; `.no_anchor`
+  skips a heading and headings without an id are left unchanged). Ships the
+  MIT-licensed allejo `jekyll-anchor-headings` Liquid include as
+  `_includes/anchor_headings.html` and renders through the theme's `icon_lucide`
+  + Bulma `.icon` styling. Off by default because the Liquid pass costs build
+  time on large sites.
+- Central footer credit: the default footer renders "This site uses
+  Jekyll-Theme-Flow" with a link to the GitHub repository (just-the-docs
+  parity, in the central footer instead of the sidebar). Opt out with
+  `flow.footer_credit: false`.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added

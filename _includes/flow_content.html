@@ -1,0 +1,12 @@
+{%- comment -%}
+  Renders the page content. With `flow.heading_anchors: true`, markdown
+  headings that already carry an id (kramdown auto_ids) get a JTD-style
+  permalink anchor icon; headings without an id and `.no_anchor` headings
+  are left alone. Off by default; the Liquid pass costs time on large sites.
+{%- endcomment -%}
+{%- if site.flow.heading_anchors -%}
+  {%- capture flow_anchor_body -%}<span class="icon is-small" aria-hidden="true">{% icon_lucide link size:"0.75em" %}</span>{%- endcapture -%}
+  {%- include anchor_headings.html html=include.html beforeHeading=true anchorBody=flow_anchor_body anchorClass="anchor-heading" anchorAttrs='aria-labelledby="%html_id%"' -%}
+{%- else -%}
+  {{- include.html -}}
+{%- endif -%}

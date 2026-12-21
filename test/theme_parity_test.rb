@@ -601,6 +601,39 @@ class ThemeParityTest < Minitest::Test
     end
   end
 
+  def test_heading_anchors_opt_in_adds_jtd_permalinks
+    heading_files = jekyll_files do
+      file "index.md" do
+        frontmatter("layout" => "default", "title" => "Home")
+        contents <<~MD
+          # Welcome
+
+          ## First section
+
+          ## Skipped {: .no_anchor }
+
+          <h2>No id heading</h2>
+        MD
+      end
+    end
+
+    jekyll_build(config: config, files: heading_files) do |site|
+      refute_includes page(site, "/"), "anchor-heading"
+    end
+
+    settings = config.merge("flow" => { "layout" => "sidebar-left", "heading_anchors" => true })
+    jekyll_build(config: settings, files: heading_files) do |site|
+      html = page(site, "/")
+
+      assert_includes html, 'class="anchor-heading"'
+      assert_includes html, 'href="#welcome"'
+      assert_includes html, 'href="#first-section"'
+      assert_includes html, 'aria-labelledby="welcome"'
+      refute_includes html, 'href="#skipped"'
+      refute_includes html, 'href="#no-id-heading"'
+    end
+  end
+
   def test_post_layout_alias_renders_the_docs_shell
     jekyll_build(config: config, files: files) do |site|
       assert_includes page(site, "/blog.html"), "flow-sidebar"
@@ -659,6 +692,21 @@ class ThemeParityTest < Minitest::Test
                                         "favicon" => "/flow/wins.ico" })
     jekyll_build(config: settings, files: files) do |site|
       assert_includes page(site, "/"), 'rel="icon" href="/flow/wins.ico"'
+    end
+  end
+
+  def test_footer_credits_the_theme_with_a_link_to_the_repository
+    jekyll_build(config: config, files: files) do |site|
+      html = page(site, "/")
+
+      assert_includes html, "This site uses"
+      assert_includes html,
+                      '<a href="https://github.com/gundestrup/jekyll-theme-flow">Jekyll-Theme-Flow</a>'
+    end
+
+    settings = config.merge("flow" => { "layout" => "sidebar-left", "footer_credit" => false })
+    jekyll_build(config: settings, files: files) do |site|
+      refute_includes page(site, "/"), "This site uses"
     end
   end
 
