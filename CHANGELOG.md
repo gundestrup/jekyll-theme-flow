@@ -2,6 +2,14 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.5.2] - 2026-12-21
+
+### Fixed
+
+- Nested sidebar menu depth is now computed from each include's own
+  `depth` parameter instead of the shared Liquid `nav_depth` variable, which
+  nested includes overwrote and which over-indented later sibling branches.
+
 ## [0.5.1] - 2026-12-21
 
 ### Fixed

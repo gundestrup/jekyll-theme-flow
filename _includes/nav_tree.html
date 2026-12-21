@@ -13,7 +13,7 @@
 {%- endcomment -%}
 {%- assign nav_depth = include.depth | default: 0 | plus: 0 -%}
 {%- if nav_depth <= 8 -%}
-<ul class="menu-list" style="--flow-depth: {{ nav_depth }}">
+<ul class="menu-list" style="--flow-depth: {{ include.depth | default: 0 }}">
   {%- for p in include.pages -%}
   {%- comment -%}
     Fast path: when the theme is plugin-loaded, NavGenerator fills
@@ -74,7 +74,7 @@
       </button>
     </div>
     <div x-show="open" x-cloak>
-      {%- assign child_depth = nav_depth | plus: 1 -%}
+      {%- assign child_depth = include.depth | default: 0 | plus: 1 -%}
       {% include nav_tree.html pages=kids nav_pool=nav_pool depth=child_depth %}
     </div>
   </li>

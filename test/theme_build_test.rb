@@ -120,6 +120,38 @@ class ThemeBuildTest < Minitest::Test
     end
   end
 
+  def test_nested_nav_depth_is_relative_to_each_branch
+    branch_files = jekyll_files do
+      file "index.md" do
+        frontmatter("layout" => "default", "title" => "Home")
+        contents "Home"
+      end
+      file "alpha.md" do
+        frontmatter("layout" => "default", "title" => "Alpha")
+        contents "Alpha"
+      end
+      file "alpha-child.md" do
+        frontmatter("layout" => "default", "title" => "AlphaChild", "parent" => "Alpha")
+        contents "Alpha child"
+      end
+      file "beta.md" do
+        frontmatter("layout" => "default", "title" => "Beta")
+        contents "Beta"
+      end
+      file "beta-child.md" do
+        frontmatter("layout" => "default", "title" => "BetaChild", "parent" => "Beta")
+        contents "Beta child"
+      end
+    end
+
+    jekyll_build(config: config, files: branch_files) do |site|
+      html = site.pages.find { |p| p.url == "/" }.output
+
+      assert_equal 2, html.scan('style="--flow-depth: 1"').size
+      refute_includes html, '--flow-depth: 2'
+    end
+  end
+
   def test_renders_topnav_layout_as_navbar_without_sidebar
     jekyll_build(config: config, files: files) do |site|
       nav_page = site.pages.find { |p| p.url == "/nav-page.html" }.output
