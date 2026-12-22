@@ -76,6 +76,9 @@ class ThemeLcarsTest < Minitest::Test
       # Sidebar = section column carrying the per-section color.
       assert_includes sidebar_nav(html), "--lcars-nav:"
       assert_includes sidebar_nav(html), 'href="/"'
+      # The LCARS sidebar is a flow-nav tree (chevron buttons + depth
+      # indentation), same contract as the base sidebar.
+      assert_includes html, 'class="menu flow-nav px-4 pb-4"'
 
       # The shipped skin pins chrome + sidebar and is opaque (Bulma's
       # overflow-x on html breaks position: sticky, so it's position:
@@ -84,6 +87,15 @@ class ThemeLcarsTest < Minitest::Test
       assert_includes skin, "position: fixed"
       assert_includes skin, "background: #000"
       assert_includes skin, "padding-left: 9.5rem"
+      # The skin must beat the base sidebar's content-driven sizing
+      # (min-width: min(18rem, 85vw)) or the column outgrows its 9.5rem
+      # element+channel geometry and overlaps the content column.
+      assert_includes skin, "min-width: 0"
+      assert_includes skin, "max-width: none"
+      # top + bottom size the pinned column (base height: 100vh overflows
+      # below the fold) and the channel replaces the hairline border.
+      assert_includes skin, "height: auto"
+      assert_includes skin, "border-right: 0"
     end
   end
 
@@ -94,6 +106,48 @@ class ThemeLcarsTest < Minitest::Test
       assert_includes nav, 'href="/section.html"'
       assert_includes nav, 'href="/child.html"'
       assert_includes nav, 'class="is-active" aria-current="page"'
+    end
+  end
+
+  # The LCARS sidebar chevrons sit as small black notches in the 2rem
+  # channel beside the element (not full-width rows under the bars), and
+  # nested links stay on black instead of Bulma's dark/selected fills.
+  def test_sidebar_toggle_notch_and_nested_links_are_lcars_styled
+    jekyll_build(config: config, files: files) do |site|
+      skin = File.read(File.join(site.dest, "assets/css/lcars-skin.css"))
+
+      assert_includes skin, ".flow-sidebar .flow-nav-row > button"
+      assert_includes skin, "right: -2rem"
+      assert_match(
+        /\.flow-sidebar \.menu-list \.menu-list a \{[^}]*background: transparent/,
+        skin
+      )
+    end
+  end
+
+  # A page deep under a section's URL (a gallery photo, say) has no parent and
+  # categories that name no section: top bar and sidebar go by the URL.
+  def test_pages_below_a_section_url_resolve_to_it
+    nested = files.merge(jekyll_files do
+      file "gallery.md" do
+        frontmatter("layout" => "default", "title" => "Gallery", "permalink" => "/gallery/")
+        contents "Gallery"
+      end
+      file "photo.md" do
+        frontmatter("layout" => "default", "title" => "Photo", "nav_exclude" => true,
+                    "permalink" => "/gallery/laura/photo/", "categories" => ["laura"])
+        contents "Photo"
+      end
+    end)
+
+    jekyll_build(config: config, files: nested) do |site|
+      html = site.pages.find { |p| p.url == "/gallery/laura/photo/" }.output
+      top = html[%r{aria-label="top-level sections".*?</nav>}m]
+
+      assert_includes top, 'href="/gallery/" aria-current="location"'
+      active_section = 'href="/gallery/" class="is-active" aria-current="location"'
+      assert_includes sidebar_nav(html), active_section
+      assert_equal 1, top.scan("aria-current").size
     end
   end
 

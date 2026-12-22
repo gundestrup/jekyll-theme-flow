@@ -61,6 +61,7 @@ matching top element can wear the active decorator cap.{%- endcomment %}
     {%- if rt == cat0 -%}{% assign section_title = r.title %}{% endif -%}
   {%- endfor -%}
 {%- endif -%}
+{%- unless page.parent -%}{%- include lcars_url_section.html -%}{%- endunless -%}
 {%- assign el_colors = "periwinkle,anakiwa,atomic-tangerine,melrose,orange-peel,lilac" | split: "," -%}
 <div class="lcars-fixed-chrome" aria-hidden="false">
   <div class="lcars-row">

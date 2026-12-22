@@ -2,6 +2,28 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.5.6] - 2026-12-22
+
+### Fixed
+
+- LCARS top bar and sidebar: a page below a section's URL (a photo under
+  `/gallery/`, say) had no active section, and the sidebar showed only the
+  page itself. Pages without a `parent` now resolve their section by URL.
+- LCARS sidebar geometry: the base sidebar's content-driven sizing
+  (`min-width: min(18rem, 85vw)` from 0.5.3) won over the skin's fixed
+  `width: 9.5rem`, stretching the column to 18rem while the shell still
+  reserved a 9.5rem gutter — the column overlapped the content and the
+  search bar. The skin now resets `min-width`/`max-width`.
+- LCARS sidebar chevrons: the sidebar nav was missing the `flow-nav`
+  class, so toggle buttons rendered as full-width rows under each bar
+  and nested links lost their depth indentation. They now sit as small
+  black notches in the 2rem channel beside the element.
+- LCARS sidebar polish: the pinned column's `height: auto` lets
+  `top`/`bottom` size it (the base `height: 100vh` pushed the last 8rem
+  below the fold), the hairline right border is dropped (the black
+  channel separates the column), and nested links sit on the black
+  column instead of Bulma's dark/selected menu-item fills.
+
 ## [0.5.5] - 2026-12-21
 
 ### Fixed

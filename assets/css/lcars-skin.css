@@ -215,6 +215,10 @@ html[data-theme="dark"] .lcars-nav-top .lcars-bar.horizontal.fill.right-end {
 html[data-theme="dark"] .flow-sidebar {
     background: #000 !important; /* beats Bulma's has-background-light utility */
     width: 9.5rem;
+    /* The base sidebar sizes to its nav content (min-width: min(18rem, 85vw))
+       — that would stretch the fixed 9.5rem element+channel geometry. */
+    min-width: 0;
+    max-width: none;
 }
 
 /* Pinned element column. On desktop the column is fixed like the chrome
@@ -232,6 +236,11 @@ html[data-theme="dark"] .flow-sidebar {
         bottom: 0;
         left: 0;
         overflow-y: auto;
+        /* top + bottom size the pinned column — the base's height: 100vh
+           would push its last 8rem below the fold. */
+        height: auto;
+        /* The 2rem black channel separates the column; no hairline border. */
+        border-right: 0;
     }
 }
 
@@ -291,11 +300,18 @@ html[data-theme="dark"] .flow-sidebar .menu > .menu-list > li {
     margin-bottom: 0.35em;
 }
 
-/* Toggle chevron = small black notch beside the element. */
-html[data-theme="dark"] .flow-sidebar .menu > .menu-list > li > div > button {
+/* Toggle chevron = small black notch in the channel beside the element
+   (the row is the element width; the channel is the nav's 2rem right
+   padding, so the button hangs off the row's right edge). */
+html[data-theme="dark"] .flow-sidebar .flow-nav-row > button {
+    right: -2rem;
+    justify-content: center;
+    width: 2rem;
+    padding: 0;
     background: #000;
     color: var(--lcars-nav, var(--lcars-periwinkle));
     border: none;
+    border-radius: 0;
 }
 
 /* Active element keeps its color, gains the golden decorator cap. */
@@ -311,6 +327,7 @@ html[data-theme="dark"] .flow-sidebar .menu > .menu-list > li > div > a.is-activ
 /* Sub-items: section-colored links on black, indented under the element. */
 html[data-theme="dark"] .flow-sidebar .menu-list .menu-list a {
     color: var(--lcars-nav, var(--lcars-periwinkle));
+    background: transparent; /* black column, not Bulma's dark menu-item fill */
     font-family: var(--lcars-display);
     text-transform: uppercase;
     letter-spacing: 0.05em;

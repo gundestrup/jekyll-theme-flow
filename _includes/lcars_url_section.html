@@ -1,0 +1,14 @@
+{%- comment -%}A page below a top section's URL belongs to that section,
+whatever its title or categories (a gallery photo under /gallery/, say).
+The longest matching section URL wins. Sets section_title for the LCARS
+top bar and sidebar.{%- endcomment -%}
+{%- assign best_length = 1 -%}
+{%- for r in nav_roots -%}
+  {%- assign r_length = r.url | size -%}
+  {%- assign r_last = r.url | slice: -1 -%}
+  {%- assign url_prefix = page.url | slice: 0, r_length -%}
+  {%- if r_length > best_length and r_last == "/" and url_prefix == r.url -%}
+    {%- assign section_title = r.title -%}
+    {%- assign best_length = r_length -%}
+  {%- endif -%}
+{%- endfor -%}
