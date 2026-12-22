@@ -29,21 +29,22 @@ matching top element can wear the active decorator cap.{%- endcomment %}
 {%- assign up_title = page.parent -%}
 {%- if up_title -%}
   {%- assign nav_pool2 = nav_pool -%}
-  {%- unless nav_pool2 -%}
-    {%- assign nav_pool2 = site.html_pages -%}
-    {%- for collection in site.collections -%}
-      {%- if collection.label != "posts" and collection.output -%}
-        {%- assign nav_docs = collection.docs
-          | where_exp: "d", "site.unpublished or d.published != false"
-          | where_exp: "d", "site.future or d.date <= site.time" -%}
-        {%- assign nav_pool2 = nav_pool2 | concat: nav_docs -%}
-      {%- endif -%}
-    {%- endfor -%}
-  {%- endunless -%}
   {%- for hop in (1..6) -%}
     {%- if up_title -%}
       {%- assign up = site.data.flow_nav.index[up_title] -%}
       {%- unless up -%}
+        {%- comment -%}Outside the nav tree: search the site, listed once.{%- endcomment -%}
+        {%- unless nav_pool2 -%}
+          {%- assign nav_pool2 = site.html_pages -%}
+          {%- for collection in site.collections -%}
+            {%- if collection.label != "posts" and collection.output -%}
+              {%- assign nav_docs = collection.docs
+                | where_exp: "d", "site.unpublished or d.published != false"
+                | where_exp: "d", "site.future or d.date <= site.time" -%}
+              {%- assign nav_pool2 = nav_pool2 | concat: nav_docs -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endunless -%}
         {%- assign up = nav_pool2 | where: "title", up_title | first -%}
       {%- endunless -%}
       {%- if up -%}

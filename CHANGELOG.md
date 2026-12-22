@@ -4,6 +4,13 @@
 
 ## [0.5.6] - 2026-12-22
 
+### Changed
+
+- Faster builds on sites with large collections: the child-page list, the LCARS
+  top bar and the LCARS sidebar searched every page and document from every post
+  and hidden page. They now search only when the navigation tree has no answer
+  and, for the child-page list, some page names this one as its `parent`.
+
 ### Fixed
 
 - LCARS top bar and sidebar: a page below a section's URL (a photo under

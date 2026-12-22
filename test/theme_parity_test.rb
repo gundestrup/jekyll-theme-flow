@@ -649,6 +649,37 @@ class ThemeParityTest < Minitest::Test
     end
   end
 
+  # Posts are not in the nav tree, so their children come from a search of the
+  # site, which runs only for titles some page names as its parent.
+  def test_children_toc_finds_children_of_pages_outside_the_nav_tree
+    extra = files.merge(jekyll_files do
+      file "_posts/2026-01-02-trip.md" do
+        frontmatter("layout" => "default", "title" => "Trip")
+        contents "Trip"
+      end
+      file "_posts/2026-01-03-alone.md" do
+        frontmatter("layout" => "default", "title" => "Alone")
+        contents "Alone"
+      end
+      file "trip-notes.md" do
+        frontmatter("layout" => "default", "title" => "Trip notes", "parent" => "Trip")
+        contents "Notes"
+      end
+    end)
+
+    jekyll_build(config: config, files: extra) do |site|
+      assert site.data["flow_nav"]["parents"]["Trip"]
+      trip, alone = %w[Trip Alone].map do |title|
+        site.posts.find do |post|
+          post.title == title
+        end.output
+      end
+
+      assert_includes trip[/flow-children-toc.*/m], "/trip-notes.html"
+      refute_includes alone, "flow-children-toc"
+    end
+  end
+
   def test_site_wide_switches_disable_breadcrumbs_and_children_toc
     settings = config.merge("flow" => { "layout" => "sidebar-left",
                                         "breadcrumbs" => false, "children_toc" => false })

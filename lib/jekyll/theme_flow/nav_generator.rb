@@ -35,7 +35,17 @@ module Jekyll
         roots = build_level(by_parent[nil], nil, by_parent, claimed)
         index = {}
         index_level(roots, index)
-        site.data["flow_nav"] = { "roots" => roots, "index" => index }
+        site.data["flow_nav"] =
+          { "roots" => roots, "index" => index, "parents" => parent_titles(site) }
+      end
+
+      # Every title that any page or document names as its `parent:`, also
+      # hidden ones and those outside the tree. A page whose title is not
+      # listed has no children, so templates need not search the site for them.
+      def parent_titles(site)
+        (site.pages + site.collections.each_value.flat_map(&:docs))
+          .filter_map { |piece| piece.data["parent"] }
+          .to_h { |parent| [parent.to_s, true] }
       end
 
       # `site.html_pages` is Liquid-only — this is the Ruby equivalent,

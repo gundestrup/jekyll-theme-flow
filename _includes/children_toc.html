@@ -6,6 +6,12 @@
 {%- endcomment -%}
 {%- if site.flow.children_toc != false and page.has_children != false and page.has_toc != false -%}
 {%- assign toc_kids = site.data.flow_nav.index[page.title].children -%}
+{%- comment -%}Not in the nav tree (a post, a hidden page): search the whole
+site, but only when some page names this one as its parent.{%- endcomment -%}
+{%- assign toc_title = page.title | append: "" -%}
+{%- if toc_kids == nil and site.data.flow_nav.parents and toc_title != "" -%}
+  {%- unless site.data.flow_nav.parents[toc_title] -%}{%- assign toc_kids = "" | split: "" -%}{%- endunless -%}
+{%- endif -%}
 {%- if toc_kids == nil -%}
   {%- assign toc_pool = site.html_pages -%}
   {%- for collection in site.collections -%}

@@ -19,11 +19,12 @@ color.{%- endcomment -%}
 {%- assign section_title = page.title -%}
 {%- assign up_title = page.parent -%}
 {%- if up_title -%}
-  {%- assign nav_pool = site.html_pages | concat: site.documents -%}
+  {%- assign nav_pool = nil -%}
   {%- for hop in (1..6) -%}
     {%- if up_title -%}
       {%- assign up = site.data.flow_nav.index[up_title] -%}
       {%- unless up -%}
+        {%- unless nav_pool -%}{%- assign nav_pool = site.html_pages | concat: site.documents -%}{%- endunless -%}
         {%- assign up = nav_pool | where: "title", up_title | first -%}
       {%- endunless -%}
       {%- if up -%}
