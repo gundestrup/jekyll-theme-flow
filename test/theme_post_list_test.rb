@@ -40,6 +40,10 @@ class ThemePostListTest < Minitest::Test
           "columns=1 thumbnail=false excerpt_chars=15 %}"
         )
       end
+      file "cover.md" do
+        frontmatter("layout" => "default", "title" => "Cover")
+        contents '{% include post_list.html source="pictures" count=1 thumbnail="cover" %}'
+      end
       file "category-path.md" do
         frontmatter("layout" => "default", "title" => "CategoryPath")
         contents '{% include post_list.html heading="Design" source="computer/design" count=10 %}'
@@ -201,6 +205,29 @@ class ThemePostListTest < Minitest::Test
 
       assert_includes html, '<img src="/img/first.jpg" alt="First photo"'
       refute_includes html, 'src="/img/second.jpg"'
+    end
+  end
+
+  def test_images_are_thumbnails_unless_the_list_asks_for_cover
+    jekyll_build(config: config, files: files) do |site|
+      thumbnail = page(site, "/markdown-image.html")
+      cover = page(site, "/cover.html")
+
+      assert_includes thumbnail, '<div class="card-image flow-post-thumbnail">'
+      refute_includes thumbnail, "is-4by3"
+      assert_includes cover, '<div class="card-image flow-post-cover">'
+      assert_includes cover, '<figure class="image is-4by3">'
+      assert_includes cover, 'src="/img/first.jpg"'
+    end
+  end
+
+  def test_thumbnail_can_be_set_to_cover_in_the_config
+    settings = config.tap { |cfg| cfg["flow"]["post_lists"].first["thumbnail"] = "cover" }
+    jekyll_build(config: settings, files: files) do |site|
+      html = page(site, "/")
+
+      assert_includes html, "flow-post-cover"
+      assert_includes html, "flow-post-thumbnail" # the other list keeps the default
     end
   end
 

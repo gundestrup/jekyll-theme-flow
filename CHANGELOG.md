@@ -2,6 +2,19 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.6.0] - 2026-12-24
+
+### Added
+
+- Post lists: `thumbnail: cover` shows the image across the full card width,
+  cropped to 4:3.
+
+### Changed
+
+- Post lists show images as thumbnails, at most 120 × 90 pixels and in their own
+  proportions. They used to fill the card width in a 4:3 box, which enlarged and
+  distorted small images. Set `thumbnail: cover` for large images.
+
 ## [0.5.6] - 2026-12-22
 
 ### Changed

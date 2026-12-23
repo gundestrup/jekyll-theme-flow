@@ -11,7 +11,8 @@
           count: 3                    # max items shown
           columns: 3                  # 1 | 2 | 3 | 4 (Bulma column span)
           excerpt_chars: 160          # intro text length; 0 hides it
-          thumbnail: true             # first post image as thumbnail
+          thumbnail: true             # first post image: true = small
+                                      # thumbnail, "cover" = full card width
           more_url: /news/            # optional footer link
           more_label: All news
 
@@ -97,8 +98,8 @@
     <div class="column {{ col_class }} is-flex">
       <article class="card is-flex is-flex-direction-column is-flex-grow-1">
         {%- if thumbnail and thumb -%}
-        <div class="card-image">
-          <figure class="image is-4by3">
+        <div class="card-image {% if thumbnail == 'cover' %}flow-post-cover{% else %}flow-post-thumbnail{% endif %}">
+          <figure class="image{% if thumbnail == 'cover' %} is-4by3{% endif %}">
             <img src="{{ thumb | escape }}" alt="{{ thumb_alt | default: '' | escape }}" loading="lazy">
           </figure>
         </div>

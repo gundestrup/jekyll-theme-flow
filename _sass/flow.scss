@@ -193,6 +193,23 @@ svg.icon {
   border-top: 1px solid var(--bulma-border);
 }
 
+// Post list images: a small thumbnail in its own proportions by default,
+// or `thumbnail: cover` for the full card width, cropped instead of stretched.
+.flow-post-thumbnail {
+  padding: 1.5rem 1.5rem 0;
+}
+
+.flow-post-list .flow-post-thumbnail img {
+  width: auto;
+  max-width: min(100%, 120px);
+  max-height: 90px;
+  border-radius: 0;
+}
+
+.flow-post-cover img {
+  object-fit: cover;
+}
+
 // Sidebar footer slot (nav_footer_custom).
 .flow-sidebar-footer {
   border-top: 1px solid var(--bulma-border);

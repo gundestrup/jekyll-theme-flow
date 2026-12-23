@@ -367,7 +367,7 @@ flow:
       count: 2                   # max items
       columns: 2                 # 1 | 2 | 3 | 4 (Bulma column span)
       excerpt_chars: 200         # intro text length; 0 hides it
-      thumbnail: true            # first post image as card thumbnail
+      thumbnail: true            # true | cover | false, see below
       more_url: /blog/           # optional footer link
       more_label: All posts
 ```
@@ -386,7 +386,10 @@ a category path selects posts directly in that category and in its
 descendants (so `news` also covers `news/latest`).
 Thumbnails come from `image:`/`thumbnail:` front matter first, then the
 first rendered `<img>` in the post body (including Markdown images); its
-`alt` is used when present.
+`alt` is used when present. `thumbnail: true` (the default) shows the image
+in its own proportions, at most 120 × 90 pixels. `thumbnail: cover` fills the
+card width in a 4:3 box and crops what does not fit; use it for lists whose
+images are large enough. `false` hides images.
 Excerpts use `description:` when available, then the rendered post excerpt;
 Markdown formatting is converted to plain text. Post titles are headings and
 each "Read more" link has a title-specific accessible name. Nothing renders
