@@ -1,0 +1,52 @@
+{%- comment -%}
+  Fixed top menu for the portfolio shell: section links from
+  `flow.portfolio.nav` and an optional language switch. Expects flow_lang,
+  flow_default_lang, portfolio_nav and portfolio_home from the shell.
+{%- endcomment -%}
+<nav class="navbar is-fixed-top is-light" role="navigation" aria-label="{{ flow_labels.main_nav | default: "main navigation" | escape }}" x-data="{ open: false }">
+  <div class="container">
+    <div class="navbar-brand">
+      <a class="navbar-item has-text-weight-semibold flow-brand" href="{{ portfolio_home | relative_url | escape }}">
+        {%- if site.flow.logo and site.flow.logo_enabled != false %}<img class="flow-brand-icon" src="{{ site.flow.logo | relative_url | escape }}" alt="">{% endif %}
+        {{- site.title | escape -}}
+      </a>
+      <div class="flow-navbar-menu-toggle is-hidden-desktop">
+        <span id="portfolio-menu-label" class="flow-navbar-menu-label">{{ flow_labels.menu | default: "Menu" | escape }}</span>
+        <button type="button" class="navbar-burger" :class="{ 'is-active': open }" @click="open = !open" :aria-expanded="open" aria-labelledby="portfolio-menu-label">
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <div class="navbar-menu" :class="{ 'is-active': open }" @click="if ($event.target.closest('a')) open = false">
+      <div class="navbar-end">
+        {%- for item in portfolio_nav %}
+        <a class="navbar-item" href="{{ item.url | relative_url | escape }}"{% if item.url == page.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
+        {%- endfor %}
+        {%- if site.aux_links -%}
+          {% include aux_links.html item_class="navbar-item" %}
+        {%- endif -%}
+        {%- for l in site.flow.portfolio.languages -%}
+          {%- if l.lang != flow_lang -%}
+            {%- assign lang_url = l.url -%}
+            {%- if page.ref -%}
+              {%- assign twins = site.html_pages | where: "ref", page.ref -%}
+              {%- for twin in twins -%}
+                {%- assign twin_lang = twin.lang | default: flow_default_lang -%}
+                {%- if twin_lang == l.lang %}{% assign lang_url = twin.url %}{% endif -%}
+              {%- endfor -%}
+            {%- endif %}
+        <a class="navbar-item flow-lang-switch" href="{{ lang_url | relative_url | escape }}" hreflang="{{ l.lang | escape }}" lang="{{ l.lang | escape }}" data-lang="{{ l.lang | escape }}">
+          {%- if l.flag %}<span aria-hidden="true">{{ l.flag | escape }}</span>{% endif -%}
+          {{- l.label | default: l.lang | escape -}}
+        </a>
+          {%- endif -%}
+        {%- endfor %}
+        {%- if site.client_search.enabled %}
+        <div class="navbar-item">
+          {% include search_slot.html input_size=" is-small" %}
+        </div>
+        {%- endif %}
+      </div>
+    </div>
+  </div>
+</nav>

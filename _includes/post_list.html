@@ -24,6 +24,7 @@
   matter if set, else the first <img> found in the post body. Renders
   nothing when the selection is empty.
 {%- endcomment -%}
+{%- include flow_lang.html -%}
 {%- assign cfg = include -%}
 {%- if include.id -%}
   {%- assign cfg = nil -%}
@@ -40,7 +41,7 @@
 {%- assign columns = include.columns | default: cfg.columns | default: 3 | plus: 0 -%}
 {%- assign excerpt_chars = include.excerpt_chars | default: cfg.excerpt_chars | default: 160 | plus: 0 -%}
 {%- assign more_url = include.more_url | default: cfg.more_url -%}
-{%- assign more_label = include.more_label | default: cfg.more_label | default: "More" -%}
+{%- assign more_label = include.more_label | default: cfg.more_label | default: flow_labels.more | default: "More" -%}
 {%- assign thumbnail = cfg.thumbnail -%}
 {%- if include.thumbnail != nil -%}{%- assign thumbnail = include.thumbnail -%}{%- endif -%}
 {%- if thumbnail == nil -%}{%- assign thumbnail = true -%}{%- endif -%}
@@ -113,7 +114,7 @@
             | escape would double-escape entities like &amp; into &amp;amp;.{%- endcomment -%}
           <div class="content is-size-7">{{ excerpt_source | markdownify | strip_html | strip_newlines | truncate: excerpt_chars }}</div>
           {%- endif -%}
-          <p class="is-size-7 mt-2"><a href="{{ p.url | relative_url | escape }}" aria-label="Read more: {{ p.title | escape }}">Read more</a></p>
+          <p class="is-size-7 mt-2"><a href="{{ p.url | relative_url | escape }}" aria-label="{{ flow_labels.read_more | default: "Read more" | escape }}: {{ p.title | escape }}">{{ flow_labels.read_more | default: "Read more" | escape }}</a></p>
         </div>
       </article>
     </div>

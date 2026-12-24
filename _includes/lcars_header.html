@@ -72,7 +72,7 @@ matching top element can wear the active decorator cap.{%- endcomment %}
     </div>
     <div class="lcars-bar horizontal right-end decorated lcars-golden-tanoi-bg"></div>
   </div>
-  <nav class="lcars-row lcars-nav-top is-hidden-mobile" aria-label="top-level sections">
+  <nav class="lcars-row lcars-nav-top is-hidden-mobile" aria-label="{{ flow_labels.top_nav | default: "top-level sections" | escape }}">
     <div class="lcars-bar lcars-golden-tanoi-bg lcars-nav-stub"></div>
     {%- for p in nav_roots -%}
     {%- assign ci = forloop.index0 | modulo: 6 -%}

@@ -63,7 +63,10 @@ task :package do
                 _includes/search_slot.html _includes/title_heading.html _includes/post_list.html
                 _includes/lcars_enabled.html _includes/lcars_header.html
                 _includes/sidebar_lcars.html
+                _layouts/portfolio.html _includes/shells/portfolio.html
+                _includes/portfolio/navbar.html _includes/portfolio/hero.html
                 lib/jekyll/theme_flow/purgecss.rb purgecss.config.js
+                lib/jekyll/theme_flow/unused_assets.rb
                 _sass/flow.scss assets/css/theme.scss _config.yml
                 assets/css/lcars.css assets/css/lcars-skin.css
                 assets/fonts/antonio-400-700.woff2 assets/js/alpine.min.js]

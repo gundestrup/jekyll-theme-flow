@@ -31,7 +31,7 @@ site, but only when some page names this one as its parent.{%- endcomment -%}
   {%- endif %}
 {%- endif %}
 {%- if toc_kids.size > 0 -%}
-<nav class="flow-children-toc" aria-label="child pages">
+<nav class="flow-children-toc" aria-label="{{ flow_labels.child_pages | default: "child pages" | escape }}">
   {% include toc_heading_custom.html %}
   <ul>
     {%- for k in toc_kids -%}

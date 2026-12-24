@@ -64,7 +64,8 @@ vendored Bulma Sass while keeping warnings from *your* Sass visible
 (set it explicitly to `false` to opt out).
 
 To additionally enable the theme's own hooks (automatic sitemap/noindex
-exclusion for archived pages and the `flow.sitemap` switch), load it as
+exclusion for archived pages, the `flow.sitemap` switch, and leaving out files
+of features you don't use), load it as
 a plugin too — either list it under `plugins:`:
 
 ```yaml
@@ -80,7 +81,7 @@ Set a site-wide default in `_config.yml`:
 
 ```yaml
 flow:
-  layout: sidebar-left   # sidebar-left | sidebar-right | topnav | bare
+  layout: sidebar-left   # sidebar-left | sidebar-right | topnav | portfolio | bare
 ```
 
 Or per page via front matter:
@@ -93,14 +94,15 @@ flow_layout: topnav      # overrides the site default for this page
 The `flow.lcars: true` skin option auto-selects `sidebar-left`
 site-wide — see [README.LCARS.md](README.LCARS.md).
 
-Named layouts (`sidebar-left`, `sidebar-right`, `topnav`, `bare`) also
-work directly in front matter.
+Named layouts (`sidebar-left`, `sidebar-right`, `topnav`, `portfolio`,
+`bare`) also work directly in front matter.
 
 | Shell | What you get |
 | --- | --- |
 | `sidebar-left` | Sticky left sidebar with expandable nav tree + content column (default) |
 | `sidebar-right` | Same, sidebar on the right |
 | `topnav` | Bulma navbar with hover dropdowns for children, no sidebar |
+| `portfolio` | Fixed section menu, hero and a centred column, see [Portfolio](#portfolio-one-page-sites) |
 | `bare` | Content only — no nav chrome |
 
 The same demo front page rendered by each shell (real headless-Chrome
@@ -115,6 +117,54 @@ captures — `bundle exec rake docs:layouts` regenerates them):
 <!-- markdownlint-enable MD033 -->
 
 On mobile, sidebars collapse into a burger-toggled drawer (Alpine).
+
+## Portfolio (one-page sites)
+
+The `portfolio` shell is for personal or one-page sites: a fixed menu that
+links to sections of the page, a hero, and a centred content column.
+
+```yaml
+lang: da                         # site default language
+flow:
+  layout: portfolio
+  logo: /assets/logo.svg         # shown in the menu
+  portfolio:
+    hero:                        # false = no hero; flow_hero: false per page
+      image: /assets/me.png
+      image_alt: { da: "Portræt", en: "Portrait" }
+      image_rounded: true        # false = square image
+      title: Jane Doe            # optional
+      subtitle: { da: "Læge", en: "Physician" }
+      color: light               # any Bulma hero colour
+    nav:
+      da:
+        - { title: "Om mig", url: "/#about" }
+      en:
+        - { title: "About me", url: "/en/#about" }
+    languages:                   # optional language switch
+      - { lang: da, label: Dansk, flag: "🇩🇰", url: "/" }
+      - { lang: en, label: English, flag: "🇬🇧", url: "/en/" }
+    social:
+      - { title: GitHub, url: "https://github.com/me", icon: code }
+      - { title: Papers, url: "https://example.com", icon_class: "si si-pubmed" }
+```
+
+- **Languages:** `nav` and the hero's `title`, `subtitle` and
+  `image_alt` take one value, or one per language. The page's `lang:` selects
+  it, and `lang:` in `_config.yml` is the fallback.
+- **Language switch:** it links to the page with the same `ref:` front matter in
+  the other language, or to that language's `url`. The link has the class
+  `flow-lang-switch` and a `data-lang` attribute, so a site can store the
+  visitor's choice.
+- **Menu:** without `nav`, the shell shows the usual page menu instead. That
+  menu has no language switch.
+- **Social links:** `icon` uses the site's default icon pack, `icon_class` uses
+  an icon font. With neither, the title is shown. `{% raw %}{% include portfolio/social.html %}{% endraw %}`
+  repeats the links elsewhere, for example in `footer_custom.html`.
+- **Own markup:** `hero_image_custom.html` replaces the hero image (for example
+  with an image plugin's tag), and `hero_custom.html` adds to the hero.
+- **Headings:** the hero title is the page's `<h1>` on `/` and on each
+  language's `url`. Other pages keep their own `<h1>`.
 
 ## Navigation model
 
@@ -168,6 +218,9 @@ client_search:
     enabled: true
     redirect_url: /search/
 ```
+
+Without any `client_search:` settings, a site that loads the theme as a plugin
+gets no search files. Add `enabled: true` if you use the search tags yourself.
 
 When enabled:
 
@@ -326,6 +379,8 @@ flow:
   favicon: /assets/favicon.ico   # <link rel="icon">
   favicon_enabled: true          # set false to disable
   search_placeholder: "Search"   # placeholder text in the search field
+  labels:                        # the theme's own texts, see "Translating"
+    menu: "Menu"
 
   theme: auto                    # auto | light | dark — forces Bulma
                                  # data-theme; auto follows the OS
@@ -341,6 +396,7 @@ flow:
   table_wrap: true               # wrap tables in .table-container
 
   footer_text: "Powered by ..."  # optional footer line
+  footer_title: true             # false hides the site title in the footer
   footer_credit: true             # "This site uses Jekyll-Theme-Flow" link; false hides it
   heading_anchors: false          # JTD-style permalink icon on markdown headings with ids
   nav_cache: true                # precompute nav tree once per build
@@ -351,6 +407,51 @@ flow:
   # archive:                     # banner/footer strings, see "Archiving pages"
   # post_lists:                  # teaser lists, see "Post lists"
 ```
+
+## Translating the theme's texts
+
+`flow.labels` replaces the short English texts the theme adds itself, including
+those only read aloud by screen readers. Give one set, or one per language:
+
+```yaml
+lang: da
+flow:
+  labels:
+    da: { skip_link: "Gå til indhold", main_nav: "Hovedmenu", read_more: "Læs mere" }
+    en: { read_more: "Continue reading" }
+```
+
+The page's `lang:` picks the set, then `lang:` in `_config.yml`. A text that is
+missing from the set stays English.
+
+| Key | Default |
+| --- | --- |
+| `skip_link` | Skip to main content |
+| `menu` | Menu |
+| `main_nav` | main navigation |
+| `site_nav` | site navigation |
+| `section_nav` | section navigation |
+| `top_nav` | top-level sections |
+| `toggle` | Toggle |
+| `breadcrumbs` | breadcrumbs |
+| `child_pages` | child pages |
+| `toc` | Table of contents |
+| `back_to_top` | Back to top |
+| `search` | Search |
+| `search_suggestions` | Search suggestions |
+| `last_modified` | Page last modified: |
+| `credit` | This site uses |
+| `read_more` | Read more |
+| `more` | More |
+| `no_posts` | No posts yet. |
+| `pagination` | pagination |
+| `previous` | Previous |
+| `next` | Next |
+| `goto_page` | Goto page |
+| `page` | Page |
+
+Archive texts are set under `flow.archive`, and the search field's text also
+under `flow.search_placeholder`.
 
 ## Post lists (featured / latest news)
 
@@ -464,7 +565,8 @@ migrating mostly means swapping `theme:` and the Gemfile line:
 | `{% raw %}{% seo %}{% endraw %}` | Emitted by `head.html` — `jekyll-seo-tag` is a runtime dependency, so meta tags work with zero config |
 
 Site includes named `head_custom`, `header_custom`, `footer_custom`,
-`nav_footer_custom`, `toc_heading_custom` or
+`nav_footer_custom`, `toc_heading_custom`, `hero_custom`,
+`hero_image_custom` or
 `search_placeholder_custom` are honoured at the equivalent spots
 (theme ships them empty — your file wins, same as JTD).
 `header_custom` renders inside the top bar next to the search slot;
@@ -538,10 +640,8 @@ The nav model borrows the `parent`/`nav_order` convention from
 [just-the-docs](https://just-the-docs.com), and the feature set was
 extracted from real sites built on bulma-clean-theme-style overrides.
 
-Planned: a `portfolio` one-pager layout (hero, about/services/media/
-contact sections) inspired by
-[jamigibbs/phantom](https://github.com/jamigibbs/phantom) — on our
-Bulma + Alpine base.
+The `portfolio` shell is inspired by
+[jamigibbs/phantom](https://github.com/jamigibbs/phantom), on our Bulma + Alpine base.
 
 ## License
 

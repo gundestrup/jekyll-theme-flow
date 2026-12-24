@@ -6,7 +6,7 @@
     {{- site.title | escape -}}
   </a>
 </div>
-<nav class="menu flow-nav px-4 pb-4" aria-label="site navigation">
+<nav class="menu flow-nav px-4 pb-4" aria-label="{{ flow_labels.site_nav | default: "site navigation" | escape }}">
   {%- assign nav_roots = site.data.flow_nav.roots -%}
   {%- unless nav_roots -%}
     {%- assign nav_pool = site.html_pages -%}

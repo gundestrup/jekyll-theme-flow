@@ -1,11 +1,12 @@
 ---
 ---
 {%- include lcars_enabled.html -%}
+{%- include flow_lang.html -%}
 <!doctype html>
-<html lang="{{ page.lang | default: site.lang | default: "en" | escape }}"{% if flow_data_theme == "light" or flow_data_theme == "dark" %} data-theme="{{ flow_data_theme | escape }}"{% endif %}>{% comment %}<!-- //NOSONAR --> Web:PageWithoutTitleCheck: <title> is rendered by {% seo %} inside _includes/head.html, which the SonarCloud Web analyzer cannot follow{% endcomment %}
+<html lang="{{ flow_lang | escape }}"{% if flow_variant == "portfolio" and site.flow.portfolio.nav %} class="has-navbar-fixed-top"{% endif %}{% if flow_data_theme == "light" or flow_data_theme == "dark" %} data-theme="{{ flow_data_theme | escape }}"{% endif %}>{% comment %}<!-- //NOSONAR --> Web:PageWithoutTitleCheck: <title> is rendered by {% seo %} inside _includes/head.html, which the SonarCloud Web analyzer cannot follow{% endcomment %}
 {% include head.html %}
 <body>
-<a class="skip-to-main" href="#main-content">Skip to main content</a>
+<a class="skip-to-main" href="#main-content">{{ flow_labels.skip_link | default: "Skip to main content" | escape }}</a>
 {% assign shell = "shells/" | append: flow_variant | append: ".html" %}
 {% include {{ shell }} %}
 {% include footer.html %}

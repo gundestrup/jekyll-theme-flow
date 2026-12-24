@@ -1,0 +1,38 @@
+{%- comment -%}
+  One-pager shell: fixed section menu, hero and a centred content column.
+  Without `flow.portfolio.nav` it falls back to the page-tree navbar.
+{%- endcomment -%}
+{%- include flow_lang.html -%}
+{%- assign portfolio = site.flow.portfolio -%}
+{%- assign portfolio_nav = portfolio.nav[flow_lang] | default: portfolio.nav[flow_default_lang] | default: portfolio.nav -%}
+{%- assign portfolio_home = "/" -%}
+{%- for l in portfolio.languages -%}
+  {%- if l.lang == flow_lang and l.url %}{% assign portfolio_home = l.url %}{% endif -%}
+{%- endfor -%}
+{%- assign portfolio_is_home = false -%}
+{%- if page.url == portfolio_home %}{% assign portfolio_is_home = true %}{% endif -%}
+{%- if portfolio.nav -%}
+{% include portfolio/navbar.html %}
+{%- else -%}
+{% include navbar.html %}
+{%- endif %}
+{% if portfolio.hero != false and page.flow_hero != false %}
+{%- assign portfolio_has_hero = true -%}
+{% include portfolio/hero.html %}
+{%- else -%}
+{%- assign portfolio_has_hero = false -%}
+{%- endif %}
+<main class="section" id="main-content">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          {% include breadcrumbs.html %}
+          {% unless portfolio_is_home and portfolio_has_hero %}{% include title_heading.html %}{% endunless %}
+          {% include flow_content.html html=content %}
+        </div>
+        {% include children_toc.html %}
+      </div>
+    </div>
+  </div>
+</main>

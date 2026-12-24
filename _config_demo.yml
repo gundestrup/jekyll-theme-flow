@@ -9,7 +9,7 @@ description: Demo site for jekyll-theme-flow
 url: http://localhost:4000
 
 flow:
-  layout: sidebar-left   # sidebar-left | sidebar-right | topnav | bare
+  layout: sidebar-left   # sidebar-left | sidebar-right | topnav | portfolio | bare
   # lcars: true          # optional LCARS skin — auto-selects sidebar-left
                          # + data-theme="dark"; see README.LCARS.md
   # logo: /assets/images/logo.svg
@@ -17,6 +17,17 @@ flow:
   # favicon: /assets/favicon.ico
   # favicon_enabled: true
   # search_placeholder: Search
+  portfolio:             # used by demo-portfolio.md
+    hero:
+      title: Flow Demo
+      subtitle: A one-page portfolio shell
+    nav:
+      - { title: About, url: "/demo-portfolio/#about" }
+      - { title: Services, url: "/demo-portfolio/#services" }
+      - { title: Contact, url: "/demo-portfolio/#contact" }
+    social:
+      - { title: Website, url: "https://gundestrup.github.io/flow/", icon: globe }
+      - { title: Email, url: "mailto:hello@example.com", icon: mail }
 
 # Icons via jekyll-icon-flow — {% icon %} / {% icon_lucide %} /
 # {% icon_simple %} / {% icon_custom %}
