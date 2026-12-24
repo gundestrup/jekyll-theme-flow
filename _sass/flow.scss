@@ -125,7 +125,9 @@ svg.icon {
   }
 }
 
-.flow-search-results-items {
+// Results popup, shared by the theme's own search slot and the markup of
+// {% search_dropdown %}.
+%flow-search-popup {
   position: absolute;
   top: 100%;
   right: 0;
@@ -135,7 +137,6 @@ svg.icon {
   padding: 0.25rem 0;
   margin: 0.25rem 0 0;
   overflow-y: auto;
-  list-style: none;
   background: var(--bulma-scheme-main);
   border: 1px solid var(--bulma-border);
   border-radius: var(--bulma-radius);
@@ -152,24 +153,113 @@ svg.icon {
   }
 }
 
+.flow-search-results-items {
+  @extend %flow-search-popup;
+
+  list-style: none;
+}
+
+.client-search-dropdown {
+  position: relative;
+
+  [role="listbox"] {
+    @extend %flow-search-popup;
+  }
+
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  // The placeholder names the field; the label is for screen readers.
+  label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// Fields of {% search_dropdown %} and {% search_form %}, which have no Bulma classes
+.client-search-dropdown input[type="search"],
+#search-form input[type="search"] {
+  width: 100%;
+  padding: 0.5em 0.75em;
+  font: inherit;
+  color: var(--bulma-text-strong);
+  background: var(--bulma-scheme-main);
+  border: 1px solid var(--bulma-border);
+  border-radius: var(--bulma-radius);
+}
+
+#search-form {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 40rem;
+  margin-bottom: 1rem;
+
+  input[type="search"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  button {
+    padding: 0.5em 1em;
+    font: inherit;
+    color: var(--bulma-primary-invert);
+    cursor: pointer;
+    background: var(--bulma-primary);
+    border: 1px solid transparent;
+    border-radius: var(--bulma-radius);
+  }
+}
+
+#search-status {
+  margin-bottom: 1rem;
+}
+
 .client-search-dropdown-item {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   margin: 0;
+  color: var(--bulma-text);
   cursor: pointer;
+}
+
+.client-search-dropdown-icon,
+.client-search-dropdown-type {
+  flex-shrink: 0;
 }
 
 .client-search-dropdown-link {
   display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   color: var(--bulma-text);
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .client-search-dropdown-item:hover,
 .client-search-dropdown-item[aria-selected="true"] {
   background: var(--bulma-scheme-main-bis);
+}
+
+// In an opened navbar menu the results push the menu down instead of covering it
+@media screen and (max-width: 1023px) {
+  .navbar-menu .client-search-dropdown [role="listbox"],
+  .navbar-menu .flow-search-results-items {
+    position: static;
+    min-width: 0;
+    max-height: none;
+  }
 }
 
 // Skip-to-main link — visually hidden until focused (a11y).
