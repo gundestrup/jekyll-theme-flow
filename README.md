@@ -219,6 +219,9 @@ client_search:
     redirect_url: /search/
 ```
 
+The theme styles the fields and results of the `{% search_dropdown %}` and
+`{% search_form %}` tags, also when you place them in your own templates.
+
 Without any `client_search:` settings, a site that loads the theme as a plugin
 gets no search files. Add `enabled: true` if you use the search tags yourself.
 

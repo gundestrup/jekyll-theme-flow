@@ -2,6 +2,21 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.8.0] - 2026-12-24
+
+### Added
+
+- The `{% search_dropdown %}` and `{% search_form %}` tags of
+  jekyll-client-search are styled: the results box, the search page's field and
+  button, and the layout in an opened navbar menu. Long result titles are cut
+  off with an ellipsis.
+
+### Fixed
+
+- PurgeCSS no longer removes the highlight of the result selected with the
+  arrow keys, or the Bulma styles of results on the search page. Rules for
+  `data-source` in your own CSS under `assets/css/` are kept too.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

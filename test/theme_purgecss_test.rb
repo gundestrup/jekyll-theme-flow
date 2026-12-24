@@ -94,6 +94,20 @@ class ThemePurgeCssTest < Minitest::Test
     end
   end
 
+  def test_shipped_config_keeps_rules_for_search_results_rendered_by_scripts
+    skip "Node.js is needed to load the PurgeCSS config" unless
+      system("node", "--version", out: File::NULL, err: File::NULL)
+
+    script = "const c = require(process.argv[1]); " \
+             "console.log(JSON.stringify([c.dynamicAttributes, c.safelist.standard]))"
+    output, errors, status = Open3.capture3("node", "-e", script, Jekyll::ThemeFlow::PurgeCSS::DEFAULT_CONFIG)
+
+    assert status.success?, errors
+    attributes, safelist = JSON.parse(output)
+    assert_equal %w[aria-selected aria-hidden data-source], attributes
+    assert_empty %w[box title is-4 notification is-info] - safelist
+  end
+
   def test_purge_invokes_cli_in_source_with_custom_destination
     Dir.mktmpdir do |source|
       purgecss = Jekyll::ThemeFlow::PurgeCSS
