@@ -2,6 +2,34 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.7.0] - 2026-12-24
+
+### Added
+
+- `portfolio` shell for one-page sites: a fixed menu with section links, a hero
+  with image, title, subtitle and social links, and a centred content column.
+  Select it with `flow.layout: portfolio`, `flow_layout: portfolio` or
+  `layout: portfolio`, and configure it under `flow.portfolio`. The menu and
+  hero texts can differ per language, with an optional language switch.
+- `hero_custom` and `hero_image_custom` includes for your own hero markup.
+- `flow.labels` translates the theme's own texts, such as "Skip to main content",
+  "Menu", "Read more" and the screen reader labels, per language if needed.
+- `flow.footer_title: false` hides the site title in the footer.
+
+### Changed
+
+- Files of unused features are no longer written to the site when the theme is
+  loaded as a plugin: the LCARS CSS and font without `flow.lcars`, and the
+  search index and scripts without any `client_search:` settings. If you use the
+  search tags without such settings, set `client_search.enabled: true`.
+
+### Fixed
+
+- A long site title wraps on phones instead of pushing the menu button off the
+  screen.
+- The phone menu in the topnav shell closes when you tap a link, also one to a
+  section of the same page.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added

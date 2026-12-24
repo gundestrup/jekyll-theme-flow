@@ -1,0 +1,12 @@
+{%- comment -%}
+  Language of this render. Localizable `flow.*` values are either a plain
+  value or a hash keyed by language ({da: ..., en: ...}); read them with
+    value[flow_lang] | default: value[flow_default_lang] | default: value
+  `flow_labels` holds the theme's own texts from `flow.labels`, which is
+  either one set of texts or one set per language. Templates add the English
+  default themselves, so a missing text never renders empty.
+  Values set here stay visible to the including template.
+{%- endcomment -%}
+{%- assign flow_default_lang = site.lang | default: "en" -%}
+{%- assign flow_lang = page.lang | default: flow_default_lang -%}
+{%- assign flow_labels = site.flow.labels[flow_lang] | default: site.flow.labels[flow_default_lang] | default: site.flow.labels -%}

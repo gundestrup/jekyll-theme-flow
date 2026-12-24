@@ -1,0 +1,33 @@
+{%- comment -%}
+  Portfolio hero: image, title, subtitle, social links, hero_custom hook.
+  Expects flow_lang, flow_default_lang and portfolio_is_home from the shell.
+{%- endcomment -%}
+{%- assign hero = site.flow.portfolio.hero -%}
+{%- assign hero_title = hero.title[flow_lang] | default: hero.title[flow_default_lang] | default: hero.title -%}
+{%- assign hero_subtitle = hero.subtitle[flow_lang] | default: hero.subtitle[flow_default_lang] | default: hero.subtitle -%}
+{%- assign hero_alt = hero.image_alt[flow_lang] | default: hero.image_alt[flow_default_lang] | default: hero.image_alt -%}
+{%- capture hero_image -%}{% include hero_image_custom.html %}{%- endcapture -%}
+{%- assign hero_image = hero_image | strip -%}
+<section class="hero is-{{ hero.color | default: "light" | escape }} is-bold flow-hero">
+  <div class="hero-body">
+    <div class="container has-text-centered">
+      {%- if hero_image != "" %}
+      <figure class="image flow-hero-image">{{ hero_image }}</figure>
+      {%- elsif hero.image %}
+      <figure class="image flow-hero-image"><img{% if hero.image_rounded != false %} class="is-rounded"{% endif %} src="{{ hero.image | relative_url | escape }}" alt="{{ hero_alt | escape }}"></figure>
+      {%- endif %}
+      {%- if hero_title and portfolio_is_home %}
+      <h1 class="title is-2">{{ hero_title | escape }}</h1>
+      {%- elsif hero_title %}
+      <p class="title is-2">{{ hero_title | escape }}</p>
+      {%- elsif portfolio_is_home %}
+      <h1 class="is-sr-only">{{ site.title | escape }}</h1>
+      {%- endif %}
+      {%- if hero_subtitle %}
+      <p class="subtitle is-4">{{ hero_subtitle | escape }}</p>
+      {%- endif %}
+      {% include portfolio/social.html %}
+      {% include hero_custom.html %}
+    </div>
+  </div>
+</section>

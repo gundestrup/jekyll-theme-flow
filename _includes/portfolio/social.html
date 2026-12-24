@@ -1,0 +1,18 @@
+{%- comment -%}
+  Social links from `flow.portfolio.social`. Each entry has `title` and `url`
+  plus either `icon` (jekyll-icon-flow, default pack) or `icon_class` (icon
+  font classes). Without an icon the title is shown as text. Also usable
+  outside the hero, e.g. from footer_custom.html.
+{%- endcomment -%}
+{%- if site.flow.portfolio.social.size > 0 -%}
+<div class="flow-social">
+  {%- for s in site.flow.portfolio.social %}
+  <a href="{{ s.url | relative_url | escape }}"{% if s.icon or s.icon_class %} aria-label="{{ s.title | escape }}"{% endif %}>
+    {%- if s.icon_class -%}<i class="{{ s.icon_class | escape }}" aria-hidden="true"></i>
+    {%- elsif s.icon -%}{% icon s.icon %}
+    {%- else -%}{{ s.title | escape }}
+    {%- endif -%}
+  </a>
+  {%- endfor %}
+</div>
+{%- endif -%}

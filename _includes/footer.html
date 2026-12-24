@@ -8,13 +8,17 @@
 <footer class="footer py-4">
   <div class="content has-text-centered is-size-7">
     {%- if last_mod and site.flow.last_edit != false and site.last_edit_timestamp != false -%}
-    <p>Page last modified: {{ last_mod | date: le_format }}</p>
+    <p>{{ flow_labels.last_modified | default: "Page last modified:" | escape }} {{ last_mod | date: le_format }}</p>
     {%- endif -%}
+    {%- if site.flow.footer_title != false -%}
     <p>{{ site.title | escape }}{% if site.flow.footer_text %} · {{ site.flow.footer_text | escape }}{% endif %}</p>
+    {%- elsif site.flow.footer_text -%}
+    <p>{{ site.flow.footer_text | escape }}</p>
+    {%- endif -%}
     {%- if site.footer_content -%}<p>{{ site.footer_content | escape }}</p>{%- endif -%}
     {% include footer_custom.html %}
     {%- if site.flow.footer_credit != false -%}
-    <p>This site uses <a href="https://github.com/gundestrup/jekyll-theme-flow">Jekyll-Theme-Flow</a></p>
+    <p>{{ flow_labels.credit | default: "This site uses" | escape }} <a href="https://github.com/gundestrup/jekyll-theme-flow">Jekyll-Theme-Flow</a></p>
     {%- endif -%}
   </div>
 </footer>

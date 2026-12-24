@@ -6,13 +6,13 @@ shell selection; head/sidebar re-include it (idempotent).
 The LCARS skin only exists for the sidebar-left shell, so enabling
 `flow.lcars` auto-selects that shell site-wide — an explicit
 `flow.layout` is overridden (the LCARS frame can't render under
-topnav/sidebar-right/bare), and the plugin logs a warning when it does.
+topnav/sidebar-right/portfolio/bare), and the plugin logs a warning when it does.
 A per-page or per-layout `flow_layout:` still wins for that page — the
 escape hatch for chromeless pages — and `flow.theme: light` opts the
 skin out entirely (layout is then left untouched).
 
   flow_variant    — resolved shell: topnav | sidebar-left |
-                    sidebar-right | bare
+                    sidebar-right | portfolio | bare
   flow_lcars_on   — truthy: emit chrome markup and link the skin assets
   flow_data_theme — value for <html data-theme>; lcars implies "dark"
                     when `flow.theme` is unset or `auto`

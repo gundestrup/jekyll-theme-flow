@@ -237,4 +237,49 @@ class ThemeAlpineTest < Minitest::Test
       end
     end
   end
+
+  # Same-page links don't reload, so the menu has to close itself. A title
+  # wider than the screen must leave the menu button inside it.
+  def test_topnav_menu_closes_on_section_links_and_fits_a_long_title
+    skip "no Chrome/Chromium binary found" unless chrome_bin
+
+    settings = config.merge(
+      "title" => "A very long site title " * 6,
+      "aux_links" => { "Section" => "#section" }, "flow" => { "layout" => "topnav" }
+    )
+    script = <<~HTML
+      <script>
+      document.addEventListener('alpine:initialized', async function () {
+        var burger = document.querySelector('.navbar-burger');
+        var state = function () { return burger.getAttribute('aria-expanded'); };
+        // Alpine flushes in microtasks; a timer could outlive --dump-dom.
+        var flush = async function () {
+          for (var i = 0; i < 20; i++) await Promise.resolve();
+        };
+        burger.click();
+        await flush();
+        var opened = state();
+        document.querySelector('.navbar-menu a[href="#section"]').click();
+        await flush();
+        document.body.dataset.menu = opened + '-' + state();
+        document.body.dataset.fits =
+          burger.getBoundingClientRect().right <= window.innerWidth;
+      });
+      </script>
+    HTML
+    pages = jekyll_files do
+      file "index.md" do
+        frontmatter("layout" => "default", "title" => "Home")
+        contents script
+      end
+    end
+    jekyll_build(config: settings, files: pages) do |site|
+      with_server(site.dest) do |origin|
+        dom = chrome_dom("#{origin}/")
+
+        assert_includes dom, 'data-menu="true-false"'
+        assert_includes dom, 'data-fits="true"'
+      end
+    end
+  end
 end
