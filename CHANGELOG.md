@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-25
+
 ### Added
 
 - **The theme's own texts in Spanish, German and French**, with month names and
