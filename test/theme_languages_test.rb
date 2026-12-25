@@ -14,7 +14,8 @@ class ThemeLanguagesTest < Minitest::Test
   def files(lang)
     jekyll_files do
       { "home" => {}, "english" => { "lang" => "en" }, "danish" => { "lang" => "da-DK" },
-        "german" => { "lang" => "de" } }.each do |name, data|
+        "german" => { "lang" => "de" }, "spanish" => { "lang" => "es-MX" },
+        "french" => { "lang" => "fr" }, "swedish" => { "lang" => "sv" } }.each do |name, data|
         file "#{name}.md" do
           frontmatter({ "layout" => "default", "title" => name, "permalink" => "/#{name}/",
                         "last_modified" => "2026-03-04" }.merge(data))
@@ -92,9 +93,22 @@ class ThemeLanguagesTest < Minitest::Test
       assert_includes page.call("home"), "Page last modified: 4 March 2026</p>"
       assert_includes page.call("home"), "May 14, 2026"
       assert_includes page.call("danish"), "Siden er sidst ændret: 4. marts 2026</p>"
-      assert_includes page.call("german"), "Skip to main content"
+      assert_includes page.call("swedish"), "Skip to main content"
     end
-    build { |page| assert_includes page.call("german"), "Gå til hovedindhold" }
+    build { |page| assert_includes page.call("swedish"), "Gå til hovedindhold" }
+  end
+
+  def test_spanish_german_and_french_pages
+    build do |page|
+      { "spanish" => ["Saltar al contenido principal</a>", "14 de mayo de 2026",
+                      "Última modificación: 4 de marzo de 2026</p>"],
+        "german" => ["Zum Hauptinhalt springen</a>", "14. Mai 2026",
+                     "Zuletzt geändert: 4. März 2026</p>"],
+        "french" => ["Aller au contenu principal</a>", "14 mai 2026",
+                     "Dernière modification\u00A0: 4 mars 2026</p>"] }.each do |name, texts|
+        texts.each { |text| assert_includes page.call(name), text }
+      end
+    end
   end
 
   def test_the_sites_own_texts_win_in_their_language_only
@@ -111,10 +125,10 @@ class ThemeLanguagesTest < Minitest::Test
   end
 
   def test_a_site_can_add_a_language
-    labels = { "de" => { "menu" => "Menü", "month_3" => "März" } }
-    build(lang: "de", flow: { "labels" => labels }) do |page|
-      assert_includes page.call("home"), ">Menü</span>"
-      assert_includes page.call("home"), "4 März 2026</p>"
+    labels = { "sv" => { "menu" => "Meny", "month_3" => "mars" } }
+    build(lang: "sv", flow: { "labels" => labels }) do |page|
+      assert_includes page.call("home"), ">Meny</span>"
+      assert_includes page.call("home"), "4 mars 2026</p>"
       assert_includes page.call("home"), ">Skip to main content</a>"
       assert_includes page.call("english"), ">Menu</span>"
     end
