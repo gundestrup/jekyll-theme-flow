@@ -1,0 +1,8 @@
+{%- comment -%}
+  A date with the month's name in the page's language: include.date in the
+  strftime format include.format. Needs flow_lang.html. Only %B is translated.
+{%- endcomment -%}
+{%- assign flow_month_key = include.date | date: "%-m" | prepend: "month_" -%}
+{%- assign flow_month = flow_labels[flow_month_key] | default: flow_texts[flow_month_key] | default: "%B" -%}
+{%- assign flow_date_format = include.format | replace: "%B", flow_month -%}
+{{- include.date | date: flow_date_format -}}

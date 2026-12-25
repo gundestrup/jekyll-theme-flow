@@ -353,7 +353,7 @@ Files under `archive/` then need only `title`, `permalink` and
 `archive_link_current`. (Without the defaults, set `sitemap: false` in
 each page's front matter.)
 
-**Strings** — all archive text is configurable:
+**Strings** — English and Danish are included; `flow.archive` replaces them:
 
 ```yaml
 flow:
@@ -413,45 +413,25 @@ flow:
 
 ## Translating the theme's texts
 
-`flow.labels` replaces the short English texts the theme adds itself, including
-those only read aloud by screen readers. Give one set, or one per language:
+The short texts the theme adds itself, including those only read aloud by screen
+readers, follow the page's `lang:`, then `lang:` in `_config.yml`. English and
+Danish are included; other languages show English until you add them.
+
+`flow.labels` changes the texts. Give one set, or one per language. Texts you
+leave out keep the theme's translation:
 
 ```yaml
 lang: da
 flow:
   labels:
-    da: { skip_link: "Gå til indhold", main_nav: "Hovedmenu", read_more: "Læs mere" }
-    en: { read_more: "Continue reading" }
+    da: { read_more: "Læs hele nyheden" }
+    de: { skip_link: "Zum Inhalt springen", read_more: "Weiterlesen" }
 ```
 
-The page's `lang:` picks the set, then `lang:` in `_config.yml`. A text that is
-missing from the set stays English.
-
-| Key | Default |
-| --- | --- |
-| `skip_link` | Skip to main content |
-| `menu` | Menu |
-| `main_nav` | main navigation |
-| `site_nav` | site navigation |
-| `section_nav` | section navigation |
-| `top_nav` | top-level sections |
-| `toggle` | Toggle |
-| `breadcrumbs` | breadcrumbs |
-| `child_pages` | child pages |
-| `toc` | Table of contents |
-| `back_to_top` | Back to top |
-| `search` | Search |
-| `search_suggestions` | Search suggestions |
-| `last_modified` | Page last modified: |
-| `credit` | This site uses |
-| `read_more` | Read more |
-| `more` | More |
-| `no_posts` | No posts yet. |
-| `pagination` | pagination |
-| `previous` | Previous |
-| `next` | Next |
-| `goto_page` | Goto page |
-| `page` | Page |
+The keys are in [`_data/flow_texts/en.yml`](_data/flow_texts/en.yml).
+`post_date` and `modified_date` are [strftime](https://www.strfti.me/) formats
+where `%B` becomes the text `month_1` to `month_12`. `flow.last_edit_format`
+still wins over `modified_date`.
 
 Archive texts are set under `flow.archive`, and the search field's text also
 under `flow.search_placeholder`.

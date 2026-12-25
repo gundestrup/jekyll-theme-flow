@@ -46,7 +46,7 @@ class ThemeLabelsAndAssetsTest < Minitest::Test
     paths.select { |path| File.exist?(File.join(site.dest, path)) }
   end
 
-  def test_labels_follow_the_page_language_and_default_to_english
+  def test_labels_follow_the_page_language_and_default_to_the_themes_texts
     labels = { "da" => { "menu" => "Vis menu", "read_more" => "Læs mere" },
                "en" => { "read_more" => "Continue" } }
     build(flow: { "labels" => labels }) do |_site, page|
@@ -54,7 +54,7 @@ class ThemeLabelsAndAssetsTest < Minitest::Test
 
       assert_includes home, ">Vis menu</span>"
       assert_includes home, 'aria-label="Læs mere: First">Læs mere</a>'
-      assert_includes home, ">Skip to main content</a>"
+      assert_includes home, ">Gå til hovedindhold</a>"
       assert_includes page.call("/en/"), 'aria-label="Continue: First">Continue</a>'
       assert_includes page.call("/en/"), ">Menu</span>"
     end

@@ -1,11 +1,12 @@
 ---
 layout: default
 ---
+{%- include flow_lang.html %}
 
 <div class="notification is-warning is-light flow-archive-banner">
-  {{ site.flow.archive.banner | default: "This is an archived version." | escape }}
+  {{ site.flow.archive.banner | default: flow_labels.archive_banner | default: flow_texts.archive_banner | default: "This is an archived version." | escape }}
   {%- if page.archive_link_current %}
-  <a href="{{ page.archive_link_current | relative_url | escape }}">{{ site.flow.archive.current_link | default: "See the current version" | escape }}</a>
+  <a href="{{ page.archive_link_current | relative_url | escape }}">{{ site.flow.archive.current_link | default: flow_labels.archive_see_current | default: flow_texts.archive_see_current | default: "See the current version" | escape }}</a>
   {%- endif %}
 </div>
 

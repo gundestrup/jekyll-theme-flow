@@ -41,7 +41,8 @@
 {%- assign columns = include.columns | default: cfg.columns | default: 3 | plus: 0 -%}
 {%- assign excerpt_chars = include.excerpt_chars | default: cfg.excerpt_chars | default: 160 | plus: 0 -%}
 {%- assign more_url = include.more_url | default: cfg.more_url -%}
-{%- assign more_label = include.more_label | default: cfg.more_label | default: flow_labels.more | default: "More" -%}
+{%- assign more_label = include.more_label | default: cfg.more_label | default: flow_labels.more | default: flow_texts.more | default: "More" -%}
+{%- assign post_date_format = flow_labels.post_date | default: flow_texts.post_date | default: "%b %-d, %Y" -%}
 {%- assign thumbnail = cfg.thumbnail -%}
 {%- if include.thumbnail != nil -%}{%- assign thumbnail = include.thumbnail -%}{%- endif -%}
 {%- if thumbnail == nil -%}{%- assign thumbnail = true -%}{%- endif -%}
@@ -107,14 +108,14 @@
         {%- endif -%}
         <div class="card-content">
           <{{ title_tag }} class="title is-5 mb-1"><a href="{{ p.url | relative_url | escape }}">{{ p.title | escape }}</a></{{ title_tag }}>
-          <p class="is-size-7 has-text-grey mb-2">{{ p.date | date: "%b %-d, %Y" }}{% if p.author %} · {{ p.author | escape }}{% endif %}</p>
+          <p class="is-size-7 has-text-grey mb-2">{% include flow_date.html date=p.date format=post_date_format %}{% if p.author %} · {{ p.author | escape }}{% endif %}</p>
           {%- if excerpt_chars > 0 -%}
           {%- assign excerpt_source = p.description | default: p.excerpt -%}
           {%- comment -%}markdownify already entity-encodes text; a trailing
             | escape would double-escape entities like &amp; into &amp;amp;.{%- endcomment -%}
           <div class="content is-size-7">{{ excerpt_source | markdownify | strip_html | strip_newlines | truncate: excerpt_chars }}</div>
           {%- endif -%}
-          <p class="is-size-7 mt-2"><a href="{{ p.url | relative_url | escape }}" aria-label="{{ flow_labels.read_more | default: "Read more" | escape }}: {{ p.title | escape }}">{{ flow_labels.read_more | default: "Read more" | escape }}</a></p>
+          <p class="is-size-7 mt-2"><a href="{{ p.url | relative_url | escape }}" aria-label="{{ flow_labels.read_more | default: flow_texts.read_more | default: "Read more" | escape }}: {{ p.title | escape }}">{{ flow_labels.read_more | default: flow_texts.read_more | default: "Read more" | escape }}</a></p>
         </div>
       </article>
     </div>

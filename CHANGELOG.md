@@ -2,6 +2,22 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [0.9.0] - 2026-12-25
+
+### Added
+
+- **The theme's own texts in Danish**, including archive pages, default page
+  titles and the texts for screen readers. They follow the page's `lang`, then
+  the site's. `flow.labels` and `flow.archive` still win.
+- Month names in post dates and "Page last modified" follow the language. The
+  formats are the texts `post_date` and `modified_date` in `flow.labels`.
+
+### Changed
+
+- **Sites and pages with `lang: da` get Danish texts instead of English ones.**
+- A page in a language the theme includes no longer gets the site's own
+  `flow.labels` in another language; it gets the theme's texts.
+
 ## [0.8.0] - 2026-12-24
 
 ### Added

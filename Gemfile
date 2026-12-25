@@ -11,6 +11,7 @@ end
 
 group :development do
   gem "bundler-audit", "~> 0.9"
+  gem "jekyll-i18n-flow", "~> 0.1"
   gem "jekyll-test-harness", "0.1.0.alpha"
   gem "minitest", "~> 6.0"
   gem "rake", "~> 13.0"

@@ -32,7 +32,7 @@
   {%- endif -%}
   {%- unless crumb_title %}{% break %}{% endunless %}
 {%- endfor -%}
-<nav class="breadcrumb has-succeeds-separator" aria-label="{{ flow_labels.breadcrumbs | default: "breadcrumbs" | escape }}">
+<nav class="breadcrumb has-succeeds-separator" aria-label="{{ flow_labels.breadcrumbs | default: flow_texts.breadcrumbs | default: "breadcrumbs" | escape }}">
   <ul>
     {%- for c in crumbs -%}
     <li><a href="{{ c.url | relative_url }}">{{ c.title | escape }}</a></li>

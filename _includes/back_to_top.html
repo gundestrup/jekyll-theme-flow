@@ -6,7 +6,7 @@
         x-init="window.addEventListener('scroll', () => { show = window.scrollY > 400 }, { passive: true })"
         x-show="show" x-cloak x-transition.opacity
         @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-        aria-label="{{ flow_labels.back_to_top | default: "Back to top" | escape }}">
+        aria-label="{{ flow_labels.back_to_top | default: flow_texts.back_to_top | default: "Back to top" | escape }}">
   <span class="icon">{% icon_lucide arrow-up %}</span>
 </button>
 {%- endif %}

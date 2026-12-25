@@ -63,7 +63,7 @@ the page itself as a single element.{%- endcomment %}
   {%- endif -%}
 {%- endfor -%}
 
-<nav class="menu flow-nav px-4 pb-4" aria-label="{{ flow_labels.section_nav | default: "section navigation" | escape }}" style="--lcars-nav: var(--lcars-{{ sec_color }});">
+<nav class="menu flow-nav px-4 pb-4" aria-label="{{ flow_labels.section_nav | default: flow_texts.section_nav | default: "section navigation" | escape }}" style="--lcars-nav: var(--lcars-{{ sec_color }});">
   {%- assign splen = section.url | size -%}
   {%- assign sec_prefix = page.url | slice: 0, splen -%}
   <ul class="menu-list">
