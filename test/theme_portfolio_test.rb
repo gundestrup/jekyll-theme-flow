@@ -196,7 +196,10 @@ class ThemePortfolioTest < Minitest::Test
       assert_includes page.call("/"), ">Gå til indhold</a>"
       assert_includes page.call("/en/"), ">Skip</a>"
     end
-    build { |page| assert_includes page.call("/"), ">Skip to main content</a>" }
+    build do |page|
+      assert_includes page.call("/"), ">Gå til hovedindhold</a>"
+      assert_includes page.call("/en/"), ">Skip to main content</a>"
+    end
   end
 
   def test_other_shells_are_unaffected

@@ -2,10 +2,11 @@
 layout: default
 title_heading: false
 ---
+{%- include flow_lang.html %}
 
 <section class="section">
   <div class="container">
-    <h1 class="title">{{ page.title | default: "Archive" | escape }}</h1>
+    <h1 class="title">{{ page.title | default: flow_labels.archive | default: flow_texts.archive | default: "Archive" | escape }}</h1>
     {{ content }}
     {%- assign archived = site.pages | where: "layout", "archive" | sort: "archive_link_current" -%}
     {%- if archived.size > 0 %}
@@ -14,14 +15,14 @@ title_heading: false
       <li>
         <a href="{{ p.url | relative_url | escape }}">{{ p.title | escape }}</a>
         {%- if p.archive_link_current %}
-        &mdash; {{ site.flow.archive.replaced_by | default: "replaced by" | escape }}
-        <a href="{{ p.archive_link_current | relative_url | escape }}">{{ site.flow.archive.current_link | default: "current version" | escape }}</a>
+        &mdash; {{ site.flow.archive.replaced_by | default: flow_labels.archive_replaced_by | default: flow_texts.archive_replaced_by | default: "replaced by" | escape }}
+        <a href="{{ p.archive_link_current | relative_url | escape }}">{{ site.flow.archive.current_link | default: flow_labels.archive_current_version | default: flow_texts.archive_current_version | default: "current version" | escape }}</a>
         {%- endif %}
       </li>
       {%- endfor %}
     </ul>
     {%- else %}
-    <p>{{ site.flow.archive.index_empty | default: "No archived pages." | escape }}</p>
+    <p>{{ site.flow.archive.index_empty | default: flow_labels.archive_empty | default: flow_texts.archive_empty | default: "No archived pages." | escape }}</p>
     {%- endif %}
   </div>
 </section>

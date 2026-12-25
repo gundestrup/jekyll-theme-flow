@@ -4,11 +4,11 @@
   unless flow.last_edit: false or JTD's last_edit_timestamp: false.
 {%- endcomment -%}
 {%- assign last_mod = page.last_modified_at | default: page.last_modified | default: page.last_modified_date -%}
-{%- assign le_format = site.flow.last_edit_format | default: site.last_edit_time_format | default: "%-d %B %Y" -%}
+{%- assign le_format = site.flow.last_edit_format | default: site.last_edit_time_format | default: flow_labels.modified_date | default: flow_texts.modified_date | default: "%-d %B %Y" -%}
 <footer class="footer py-4">
   <div class="content has-text-centered is-size-7">
     {%- if last_mod and site.flow.last_edit != false and site.last_edit_timestamp != false -%}
-    <p>{{ flow_labels.last_modified | default: "Page last modified:" | escape }} {{ last_mod | date: le_format }}</p>
+    <p>{{ flow_labels.last_modified | default: flow_texts.last_modified | default: "Page last modified:" | escape }} {% include flow_date.html date=last_mod format=le_format %}</p>
     {%- endif -%}
     {%- if site.flow.footer_title != false -%}
     <p>{{ site.title | escape }}{% if site.flow.footer_text %} · {{ site.flow.footer_text | escape }}{% endif %}</p>
@@ -18,7 +18,7 @@
     {%- if site.footer_content -%}<p>{{ site.footer_content | escape }}</p>{%- endif -%}
     {% include footer_custom.html %}
     {%- if site.flow.footer_credit != false -%}
-    <p>{{ flow_labels.credit | default: "This site uses" | escape }} <a href="https://github.com/gundestrup/jekyll-theme-flow">Jekyll-Theme-Flow</a></p>
+    <p>{{ flow_labels.credit | default: flow_texts.credit | default: "This site uses" | escape }} <a href="https://github.com/gundestrup/jekyll-theme-flow">Jekyll-Theme-Flow</a></p>
     {%- endif -%}
   </div>
 </footer>

@@ -2,10 +2,11 @@
 layout: default
 title_heading: false
 ---
+{%- include flow_lang.html %}
 
 <section class="section">
   <div class="container">
-    <h1 class="title">{{ page.title | default: "Search" | escape }}</h1>
+    <h1 class="title">{{ page.title | default: flow_labels.search | default: flow_texts.search | default: "Search" | escape }}</h1>
     {% if site.client_search.enabled %}
       {% search_form %}
     {% else %}

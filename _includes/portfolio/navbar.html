@@ -3,7 +3,7 @@
   `flow.portfolio.nav` and an optional language switch. Expects flow_lang,
   flow_default_lang, portfolio_nav and portfolio_home from the shell.
 {%- endcomment -%}
-<nav class="navbar is-fixed-top is-light" role="navigation" aria-label="{{ flow_labels.main_nav | default: "main navigation" | escape }}" x-data="{ open: false }">
+<nav class="navbar is-fixed-top is-light" role="navigation" aria-label="{{ flow_labels.main_nav | default: flow_texts.main_nav | default: "main navigation" | escape }}" x-data="{ open: false }">
   <div class="container">
     <div class="navbar-brand">
       <a class="navbar-item has-text-weight-semibold flow-brand" href="{{ portfolio_home | relative_url | escape }}">
@@ -11,7 +11,7 @@
         {{- site.title | escape -}}
       </a>
       <div class="flow-navbar-menu-toggle is-hidden-desktop">
-        <span id="portfolio-menu-label" class="flow-navbar-menu-label">{{ flow_labels.menu | default: "Menu" | escape }}</span>
+        <span id="portfolio-menu-label" class="flow-navbar-menu-label">{{ flow_labels.menu | default: flow_texts.menu | default: "Menu" | escape }}</span>
         <button type="button" class="navbar-burger" :class="{ 'is-active': open }" @click="open = !open" :aria-expanded="open" aria-labelledby="portfolio-menu-label">
           <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
         </button>

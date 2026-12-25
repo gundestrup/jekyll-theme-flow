@@ -67,7 +67,7 @@
         {{- p.title | escape -}}
       </a>
       <button class="button is-ghost is-small px-2" @click="open = !open" :aria-expanded="open">
-        <span class="is-sr-only">{{ flow_labels.toggle | default: "Toggle" | escape }} {{ p.title | escape }}</span>
+        <span class="is-sr-only">{{ flow_labels.toggle | default: flow_texts.toggle | default: "Toggle" | escape }} {{ p.title | escape }}</span>
         <span class="icon flow-chevron" :class="{ 'is-open': open }" aria-hidden="true">
           {% icon_lucide chevron-right %}
         </span>

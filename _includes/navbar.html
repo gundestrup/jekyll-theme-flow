@@ -15,14 +15,14 @@
   {%- assign nav_unordered = nav_all | where_exp: "p", "p.nav_order == nil" | sort_natural: "title" -%}
   {%- assign nav_roots = nav_ordered | concat: nav_unordered -%}
 {%- endunless -%}
-<nav class="navbar{% if include.mode == "mobile-only" %} is-hidden-desktop{% endif %}" role="navigation" aria-label="{{ flow_labels.main_nav | default: "main navigation" | escape }}" x-data="{ open: false }">
+<nav class="navbar{% if include.mode == "mobile-only" %} is-hidden-desktop{% endif %}" role="navigation" aria-label="{{ flow_labels.main_nav | default: flow_texts.main_nav | default: "main navigation" | escape }}" x-data="{ open: false }">
   <div class="navbar-brand">
     <a class="navbar-item has-text-weight-semibold flow-brand" href="{{ '/' | relative_url }}">
       {%- if site.flow.logo and site.flow.logo_enabled != false %}<img class="flow-brand-icon" src="{{ site.flow.logo | relative_url | escape }}" alt="">{% endif %}
       {{- site.title | escape -}}
     </a>
     <div class="flow-navbar-menu-toggle is-hidden-desktop">
-      <span id="{{ menu_label_id }}" class="flow-navbar-menu-label">{{ flow_labels.menu | default: "Menu" | escape }}</span>
+      <span id="{{ menu_label_id }}" class="flow-navbar-menu-label">{{ flow_labels.menu | default: flow_texts.menu | default: "Menu" | escape }}</span>
       {% if include.mode == "mobile-only" -%}
       <button class="navbar-burger" :class="{ 'is-active': menu }" @click="menu = !menu" :aria-expanded="menu" aria-labelledby="{{ menu_label_id }}">
       {%- else -%}

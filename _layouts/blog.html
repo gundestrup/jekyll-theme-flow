@@ -15,47 +15,48 @@ title_heading: false
   site.posts when no paginator is present.
 {%- endcomment -%}
 {%- include flow_lang.html -%}
+{%- assign post_date_format = flow_labels.post_date | default: flow_texts.post_date | default: "%b %-d, %Y" -%}
 <section class="section">
   <div class="container">
-    <h1 class="title">{{ page.title | default: "Blog" | escape }}</h1>
+    <h1 class="title">{{ page.title | default: flow_labels.blog | default: flow_texts.blog | default: "Blog" | escape }}</h1>
     {% if page.subtitle %}<p class="subtitle">{{ page.subtitle | escape }}</p>{% endif %}
     {%- assign posts = site.posts -%}
     {%- if paginator.items != nil -%}
       {%- assign posts = paginator.items -%}
     {%- endif -%}
     {%- if posts.size == 0 -%}
-    <p>{{ flow_labels.no_posts | default: "No posts yet." | escape }}</p>
+    <p>{{ flow_labels.no_posts | default: flow_texts.no_posts | default: "No posts yet." | escape }}</p>
     {%- endif -%}
     {%- for post in posts %}
     <article class="media mb-5">
       <div class="media-content">
         <h2 class="title is-5 mb-1"><a href="{{ post.url | relative_url | escape }}">{{ post.title | escape }}</a></h2>
-        <p class="subtitle is-7 has-text-grey mb-2">{{ post.date | date: "%b %-d, %Y" }}{% if post.author %} · {{ post.author | escape }}{% endif %}</p>
+        <p class="subtitle is-7 has-text-grey mb-2">{% include flow_date.html date=post.date format=post_date_format %}{% if post.author %} · {{ post.author | escape }}{% endif %}</p>
         <div class="content is-size-7">{{ post.excerpt | strip_html }}</div>
-        <p class="is-size-7"><a href="{{ post.url | relative_url | escape }}" aria-label="{{ flow_labels.read_more | default: "Read more" | escape }}: {{ post.title | escape }}">{{ flow_labels.read_more | default: "Read more" | escape }}</a></p>
+        <p class="is-size-7"><a href="{{ post.url | relative_url | escape }}" aria-label="{{ flow_labels.read_more | default: flow_texts.read_more | default: "Read more" | escape }}: {{ post.title | escape }}">{{ flow_labels.read_more | default: flow_texts.read_more | default: "Read more" | escape }}</a></p>
       </div>
     </article>
     {%- endfor %}
 
     {%- if paginator.total_indexes and paginator.total_indexes > 1 -%}
-    <nav class="pagination is-centered" role="navigation" aria-label="{{ flow_labels.pagination | default: "pagination" | escape }}">
+    <nav class="pagination is-centered" role="navigation" aria-label="{{ flow_labels.pagination | default: flow_texts.pagination | default: "pagination" | escape }}">
       {%- if paginator.previous -%}
-      <a href="{{ paginator.previous.page.url | relative_url | escape }}" class="pagination-previous">{{ flow_labels.previous | default: "Previous" | escape }}</a>
+      <a href="{{ paginator.previous.page.url | relative_url | escape }}" class="pagination-previous">{{ flow_labels.previous | default: flow_texts.previous | default: "Previous" | escape }}</a>
       {%- else -%}
-      <span class="pagination-previous" aria-disabled="true">{{ flow_labels.previous | default: "Previous" | escape }}</span>
+      <span class="pagination-previous" aria-disabled="true">{{ flow_labels.previous | default: flow_texts.previous | default: "Previous" | escape }}</span>
       {%- endif -%}
       {%- if paginator.next -%}
-      <a href="{{ paginator.next.page.url | relative_url | escape }}" class="pagination-next">{{ flow_labels.next | default: "Next" | escape }}</a>
+      <a href="{{ paginator.next.page.url | relative_url | escape }}" class="pagination-next">{{ flow_labels.next | default: flow_texts.next | default: "Next" | escape }}</a>
       {%- else -%}
-      <span class="pagination-next" aria-disabled="true">{{ flow_labels.next | default: "Next" | escape }}</span>
+      <span class="pagination-next" aria-disabled="true">{{ flow_labels.next | default: flow_texts.next | default: "Next" | escape }}</span>
       {%- endif -%}
       {%- if paginator.trail.size > 0 -%}
       <ul class="pagination-list">
         {%- for trail in paginator.trail -%}
           {%- if trail.current -%}
-          <li><span class="pagination-link is-current" aria-label="{{ flow_labels.page | default: "Page" | escape }} {{ trail.num }}" aria-current="page">{{ trail.num }}</span></li>
+          <li><span class="pagination-link is-current" aria-label="{{ flow_labels.page | default: flow_texts.page | default: "Page" | escape }} {{ trail.num }}" aria-current="page">{{ trail.num }}</span></li>
           {%- else -%}
-          <li><a class="pagination-link" href="{{ trail.page.url | relative_url | escape }}" aria-label="{{ flow_labels.goto_page | default: "Goto page" | escape }} {{ trail.num }}">{{ trail.num }}</a></li>
+          <li><a class="pagination-link" href="{{ trail.page.url | relative_url | escape }}" aria-label="{{ flow_labels.goto_page | default: flow_texts.goto_page | default: "Goto page" | escape }} {{ trail.num }}">{{ trail.num }}</a></li>
           {%- endif -%}
         {%- endfor -%}
       </ul>

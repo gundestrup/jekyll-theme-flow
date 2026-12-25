@@ -67,6 +67,7 @@ task :package do
                 _includes/portfolio/navbar.html _includes/portfolio/hero.html
                 lib/jekyll/theme_flow/purgecss.rb purgecss.config.js
                 lib/jekyll/theme_flow/unused_assets.rb
+                _data/flow_texts/en.yml _data/flow_texts/da.yml _includes/flow_date.html
                 _sass/flow.scss assets/css/theme.scss _config.yml
                 assets/css/lcars.css assets/css/lcars-skin.css
                 assets/fonts/antonio-400-700.woff2 assets/js/alpine.min.js]
