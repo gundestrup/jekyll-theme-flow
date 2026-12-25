@@ -14,7 +14,7 @@ skin out entirely (layout is then left untouched).
   flow_variant    — resolved shell: topnav | sidebar-left |
                     sidebar-right | portfolio | bare
   flow_lcars_on   — truthy: emit chrome markup and link the skin assets
-  flow_data_theme — value for <html data-theme>; lcars implies "dark"
+  flow_data_theme — data-theme value for the html element; lcars implies "dark"
                     when `flow.theme` is unset or `auto`
 {%- endcomment -%}
 {%- assign flow_site_layout = site.flow.layout | default: "sidebar-left" -%}
