@@ -2,6 +2,18 @@
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 
+## [Unreleased]
+
+### Added
+
+- **The theme's own texts in Spanish, German and French**, with month names and
+  date formats. `flow.labels` and `flow.archive` still win.
+
+### Changed
+
+- Sites and pages with `lang` set to `es`, `de` or `fr` get these texts instead of
+  the site language's or English ones.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added

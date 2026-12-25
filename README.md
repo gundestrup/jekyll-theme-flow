@@ -353,7 +353,8 @@ Files under `archive/` then need only `title`, `permalink` and
 `archive_link_current`. (Without the defaults, set `sitemap: false` in
 each page's front matter.)
 
-**Strings** — English and Danish are included; `flow.archive` replaces them:
+**Strings** — the theme has them in the languages under "Translating";
+`flow.archive` replaces them:
 
 ```yaml
 flow:
@@ -414,8 +415,9 @@ flow:
 ## Translating the theme's texts
 
 The short texts the theme adds itself, including those only read aloud by screen
-readers, follow the page's `lang:`, then `lang:` in `_config.yml`. English and
-Danish are included; other languages show English until you add them.
+readers, follow the page's `lang:`, then `lang:` in `_config.yml`. Danish,
+English, French, German and Spanish are included; other languages show English
+until you add them.
 
 `flow.labels` changes the texts. Give one set, or one per language. Texts you
 leave out keep the theme's translation:
@@ -425,7 +427,7 @@ lang: da
 flow:
   labels:
     da: { read_more: "Læs hele nyheden" }
-    de: { skip_link: "Zum Inhalt springen", read_more: "Weiterlesen" }
+    sv: { skip_link: "Hoppa till innehållet", read_more: "Läs mer" }
 ```
 
 The keys are in [`_data/flow_texts/en.yml`](_data/flow_texts/en.yml).
