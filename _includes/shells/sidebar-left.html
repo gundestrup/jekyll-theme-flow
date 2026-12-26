@@ -16,7 +16,7 @@
       {%- endif -%}
     </div>
     {%- endif -%}
-    <main class="section" id="main-content">
+    <main class="section" id="main-content"{% if flow_rtl and flow_lcars_on %} dir="rtl"{% endif %}>
       <div class="content">
         {% include breadcrumbs.html %}
         {% include title_heading.html %}

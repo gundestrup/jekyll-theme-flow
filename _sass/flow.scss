@@ -24,11 +24,11 @@
     top: 0;
     height: 100vh;
     overflow-y: auto;
-    border-right: 1px solid var(--bulma-border);
+    border-inline-end: 1px solid var(--bulma-border);
 
     &.flow-right {
-      border-right: 0;
-      border-left: 1px solid var(--bulma-border);
+      border-inline-end: 0;
+      border-inline-start: 1px solid var(--bulma-border);
     }
   }
 }
@@ -38,15 +38,14 @@
     position: fixed;
     top: 0;
     bottom: 0;
-    left: 0;
+    inset-inline-start: 0;
     max-width: 85vw;
     overflow-y: auto;
     z-index: 40;
     box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
 
     &.flow-right {
-      left: auto;
-      right: 0;
+      inset-inline: auto 0;
     }
   }
 }
@@ -62,7 +61,8 @@
 .flow-brand-icon {
   width: 1em;
   height: 1em;
-  margin: 0 0.35em 0 0;
+  margin: 0;
+  margin-inline-end: 0.35em;
   vertical-align: -0.125em;
 }
 
@@ -130,8 +130,7 @@ svg.icon {
 %flow-search-popup {
   position: absolute;
   top: 100%;
-  right: 0;
-  left: 0;
+  inset-inline: 0;
   display: none;
   max-height: 24rem;
   padding: 0.25rem 0;
@@ -148,7 +147,7 @@ svg.icon {
   }
 
   .navbar-item & {
-    left: auto;
+    inset-inline-start: auto;
     min-width: 18rem;
   }
 }
@@ -266,7 +265,7 @@ svg.icon {
 .skip-to-main {
   position: absolute;
   top: -4rem;
-  left: 0.5rem;
+  inset-inline-start: 0.5rem;
   z-index: 100;
   padding: 0.5rem 0.75rem;
   color: var(--bulma-text-strong);
@@ -369,7 +368,7 @@ html.has-navbar-fixed-top {
 // Floating back-to-top button (flow.back_to_top).
 .back-to-top {
   position: fixed;
-  right: 1rem;
+  inset-inline-end: 1rem;
   bottom: 1rem;
   z-index: 40;
   box-shadow: var(--bulma-shadow);
@@ -381,7 +380,7 @@ html.has-navbar-fixed-top {
 :is(.note, .new, .important, .warning, .highlight) {
   padding: 1rem 1.25rem;
   margin-bottom: 1rem;
-  border-left: 0.25rem solid;
+  border-inline-start: 0.25rem solid;
   border-radius: var(--bulma-radius);
 }
 
@@ -416,11 +415,11 @@ html.has-navbar-fixed-top {
 .anchor-heading {
   position: absolute;
   top: 0;
-  left: -1.35em;
+  inset-inline-start: -1.35em;
   display: inline-flex;
   align-items: center;
   height: 100%;
-  padding-right: 0.25em;
+  padding-inline-end: 0.25em;
   color: var(--bulma-link);
   text-decoration: none;
 
@@ -445,8 +444,7 @@ html.has-navbar-fixed-top {
 
 @media screen and (max-width: 768px) {
   .anchor-heading {
-    right: -0.25em;
-    left: auto;
+    inset-inline: auto -0.25em;
   }
 }
 
@@ -464,11 +462,11 @@ html.has-navbar-fixed-top {
 }
 
 .flow-nav .menu-list a {
-  padding-left: calc(var(--flow-nav-indent) * (1 + var(--flow-depth, 0)));
+  padding-inline-start: calc(var(--flow-nav-indent) * (1 + var(--flow-depth, 0)));
 }
 
 .flow-nav .flow-nav-row > a {
-  padding-right: 2rem;
+  padding-inline-end: 2rem;
 }
 
 .flow-nav .flow-nav-row {
@@ -482,7 +480,7 @@ html.has-navbar-fixed-top {
 .flow-nav .flow-nav-row > button {
   position: absolute;
   top: 50%;
-  right: 0;
+  inset-inline-end: 0;
   z-index: 1;
   display: inline-flex;
   width: auto;
@@ -521,4 +519,19 @@ html.has-navbar-fixed-top {
 .breadcrumb li + li,
 .content .breadcrumb li + li {
   margin-top: 0;
+}
+
+// Right-to-left pages: the few places where Bulma aligns to the left.
+[dir="rtl"] {
+  .table {
+    --bulma-table-cell-text-align: start;
+  }
+
+  .menu-list :is(a, button, .menu-item) {
+    text-align: start;
+  }
+
+  .flow-chevron:not(.is-open) {
+    transform: scaleX(-1);
+  }
 }

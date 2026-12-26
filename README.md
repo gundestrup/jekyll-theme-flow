@@ -415,9 +415,12 @@ flow:
 ## Translating the theme's texts
 
 The short texts the theme adds itself, including those only read aloud by screen
-readers, follow the page's `lang:`, then `lang:` in `_config.yml`. Danish,
-English, French, German and Spanish are included; other languages show English
-until you add them.
+readers, follow the page's `lang:`, then `lang:` in `_config.yml`. Arabic,
+Chinese (simplified), Danish, English, French, German, Hindi and Spanish are
+included; other languages show English until you add them.
+
+Pages in Arabic, Hebrew, Persian and Urdu get `dir="rtl"` and a mirrored layout.
+With the LCARS skin only the content is right-to-left, not the frame.
 
 `flow.labels` changes the texts. Give one set, or one per language. Texts you
 leave out keep the theme's translation:
@@ -437,6 +440,13 @@ still wins over `modified_date`.
 
 Archive texts are set under `flow.archive`, and the search field's text also
 under `flow.search_placeholder`.
+
+### Help improve a translation
+
+No native speaker has checked the Arabic, Chinese, French, German, Hindi and
+Spanish texts yet. If something sounds wrong in your language, correct the file
+in [`_data/flow_texts/`](_data/flow_texts) and open a pull request, or describe it in
+an [issue](https://github.com/gundestrup/jekyll-theme-flow/issues).
 
 ## Post lists (featured / latest news)
 

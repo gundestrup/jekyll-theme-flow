@@ -8,12 +8,17 @@
   language. `flow_texts` is the theme's translation in _data/flow_texts: the
   page's language, then the site's, then English. The English text in the
   template covers a custom layout that doesn't include this file.
+  `flow_rtl` is true for languages written from right to left.
   Values set here stay visible to the including template.
 {%- endcomment -%}
 {%- assign flow_default_lang = site.lang | default: "en" -%}
 {%- assign flow_lang = page.lang | default: flow_default_lang -%}
 {%- assign flow_base_lang = flow_lang | replace: "_", "-" | split: "-" | first | downcase -%}
 {%- assign flow_default_base_lang = flow_default_lang | replace: "_", "-" | split: "-" | first | downcase -%}
+{%- assign flow_rtl = false -%}
+{%- case flow_base_lang -%}
+  {%- when "ar", "fa", "he", "ur" -%}{%- assign flow_rtl = true -%}
+{%- endcase -%}
 {%- assign flow_texts = site.data.flow_texts[flow_base_lang] -%}
 {%- assign flow_labels = site.flow.labels[flow_lang] | default: site.flow.labels[flow_base_lang] -%}
 {%- unless flow_labels -%}
