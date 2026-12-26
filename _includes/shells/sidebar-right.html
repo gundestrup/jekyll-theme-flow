@@ -20,7 +20,7 @@
       {% include children_toc.html %}
     </main>
   </div>
-  <aside class="column is-narrow flow-sidebar flow-right has-background-light is-hidden-mobile" :class="{ 'is-hidden-mobile': !menu }" @click.outside="menu = false">
+  <aside class="column is-narrow flow-sidebar flow-right has-background-light is-hidden-touch" :class="{ 'is-hidden-touch': !menu }" @click.outside="if (!$event.target.closest('.navbar-burger')) menu = false">
     {% include sidebar.html %}
   </aside>
 </div>

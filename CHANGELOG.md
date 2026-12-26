@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-26
+
+### Fixed
+
+- **The closed side menu no longer covers the page from 769 to 1023 px.** In the
+  `sidebar-left` and `sidebar-right` shells, with or without the LCARS skin, it is now
+  hidden at every width where the menu button shows.
+- **The menu button opens the side menu.** The click that opened the menu also counted
+  as a click outside it and closed it again.
+
 ## [0.11.0] - 2026-12-26
 
 ### Added
