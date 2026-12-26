@@ -131,13 +131,14 @@ class ThemeAlpineTest < Minitest::Test
 
   # headless Chrome occasionally dies during teardown (crashpad/allocator
   # noise); a single retry keeps that flake from failing the suite.
-  def chrome_dom(url)
+  def chrome_dom(url, width: 800)
     Dir.mktmpdir do |profile|
       args = [
         "/usr/bin/env", chrome_bin,
         "--headless=new", "--disable-gpu", "--no-sandbox",
         "--no-first-run", "--no-default-browser-check",
-        "--user-data-dir=#{profile}", "--dump-dom", url
+        "--user-data-dir=#{profile}", "--window-size=#{width},800",
+        "--dump-dom", url
       ]
       output = errors = nil
       2.times do |attempt|
@@ -208,16 +209,72 @@ class ThemeAlpineTest < Minitest::Test
         dom = chrome_dom("#{origin}/deep/child/grandchild/click-test/")
 
         # Burger click opened the drawer: the computed class on <aside> no
-        # longer hides it on mobile. The :class directive attribute itself
-        # keeps the literal 'is-hidden-mobile': !menu expression, so match
+        # longer hides it below desktop. The :class directive attribute itself
+        # keeps the literal 'is-hidden-touch': !menu expression, so match
         # only the class attribute's value.
         aside_class = dom[/<aside[^>]*\bclass="([^"]*)"/, 1]
         assert aside_class, "sidebar element missing"
-        refute_includes aside_class.split, "is-hidden-mobile"
+        refute_includes aside_class.split, "is-hidden-touch"
         # The expanded ancestor was clicked closed; the collapsed sibling
         # branch was clicked open.
         assert_match(/aria-expanded="false".{0,300}Toggle Deep</m, dom)
         assert_match(/aria-expanded="true".{0,300}Toggle Other</m, dom)
+      end
+    end
+  end
+
+  # Records whether the side menu shows at load, after a click on the menu
+  # button and after a click on the page. Alpine updates the page between the
+  # listeners of a real click, but not of a scripted one, so the script shows
+  # the menu itself before the click reaches Alpine's outside listener.
+  DRAWER_SCRIPT = <<~HTML
+    <script>
+    document.addEventListener('alpine:initialized', async function () {
+      var aside = document.querySelector('.flow-sidebar');
+      var burger = document.querySelector('.navbar-burger');
+      var shown = function () { return getComputedStyle(aside).display !== 'none'; };
+      // Alpine flushes in microtasks; a timer could outlive --dump-dom.
+      var flush = async function () {
+        for (var i = 0; i < 20; i++) await Promise.resolve();
+      };
+      var states = [shown()];
+      if (burger.offsetWidth > 0) {
+        burger.parentElement.addEventListener('click', function () {
+          aside.classList.remove('is-hidden-touch');
+        });
+        burger.click();
+        await flush();
+        states.push(shown() && burger.getAttribute('aria-expanded') === 'true');
+        document.getElementById('main-content').click();
+        await flush();
+        states.push(shown());
+      }
+      document.body.dataset.drawer = states.join(' ');
+    });
+    </script>
+  HTML
+
+  # Between Bulma's mobile (768px) and desktop (1024px) breakpoints the side
+  # menu is an overlay, so it must start hidden there as well.
+  def test_side_menu_is_a_closed_drawer_below_desktop
+    skip "no Chrome/Chromium binary found" unless chrome_bin
+
+    pages = jekyll_files do
+      %w[sidebar-left sidebar-right].each do |shell|
+        file "#{shell}.md" do
+          frontmatter("layout" => shell, "title" => shell, "permalink" => "/#{shell}/")
+          contents DRAWER_SCRIPT
+        end
+      end
+    end
+    jekyll_build(config: config, files: pages) do |site|
+      with_server(site.dest) do |origin|
+        %w[sidebar-left sidebar-right].each do |shell|
+          assert_includes chrome_dom("#{origin}/#{shell}/", width: 1000),
+                          'data-drawer="false true false"', "#{shell} at 1000px"
+          assert_includes chrome_dom("#{origin}/#{shell}/", width: 1280),
+                          'data-drawer="true"', "#{shell} at 1280px"
+        end
       end
     end
   end
