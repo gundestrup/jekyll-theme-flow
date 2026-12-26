@@ -15,7 +15,9 @@ class ThemeLanguagesTest < Minitest::Test
     jekyll_files do
       { "home" => {}, "english" => { "lang" => "en" }, "danish" => { "lang" => "da-DK" },
         "german" => { "lang" => "de" }, "spanish" => { "lang" => "es-MX" },
-        "french" => { "lang" => "fr" }, "swedish" => { "lang" => "sv" } }.each do |name, data|
+        "french" => { "lang" => "fr" }, "arabic" => { "lang" => "ar-EG" },
+        "hindi" => { "lang" => "hi" }, "chinese" => { "lang" => "zh-CN" },
+        "persian" => { "lang" => "fa" }, "swedish" => { "lang" => "sv" } }.each do |name, data|
         file "#{name}.md" do
           frontmatter({ "layout" => "default", "title" => name, "permalink" => "/#{name}/",
                         "last_modified" => "2026-03-04" }.merge(data))
@@ -109,6 +111,52 @@ class ThemeLanguagesTest < Minitest::Test
         texts.each { |text| assert_includes page.call(name), text }
       end
     end
+  end
+
+  def test_arabic_hindi_and_chinese_pages
+    build do |page|
+      { "arabic" => ["انتقل إلى المحتوى الرئيسي</a>", "14 مايو 2026",
+                     "آخر تعديل: 4 مارس 2026</p>"],
+        "hindi" => ["मुख्य सामग्री पर जाएँ</a>", "14 मई 2026",
+                    "पिछला संशोधन: 4 मार्च 2026</p>"],
+        "chinese" => ["跳到主要内容</a>", "2026年5月14日",
+                      "最后修改： 2026年3月4日</p>"] }.each do |name, texts|
+        texts.each { |text| assert_includes page.call(name), text }
+      end
+    end
+  end
+
+  def test_texts_are_in_the_languages_own_script
+    { "ar" => /\p{Arabic}/, "hi" => /\p{Devanagari}/, "zh" => /\p{Han}/ }.each do |lang, script|
+      TEXTS.locale(lang).except("post_date", "modified_date").each do |key, text|
+        assert_match script, text, "#{lang}: #{key}"
+      end
+    end
+  end
+
+  def test_only_right_to_left_languages_are_mirrored
+    build do |page|
+      assert_includes page.call("arabic"), '<html lang="ar-EG" dir="rtl"'
+      assert_includes page.call("persian"), '<html lang="fa" dir="rtl"'
+      %w[home english hindi chinese].each { |name| refute_includes page.call(name), 'dir="rtl"' }
+    end
+  end
+
+  # The LCARS frame is drawn for one direction.
+  def test_lcars_mirrors_the_content_but_not_the_frame
+    build(flow: { "layout" => "sidebar-left", "lcars" => true }) do |page|
+      refute_match(/<html[^>]*dir=/, page.call("arabic"))
+      assert_includes page.call("arabic"), 'id="main-content" dir="rtl">'
+      refute_includes page.call("home"), 'dir="rtl"'
+    end
+  end
+
+  # `left` and `right` don't follow the page's direction; `inline-start` does.
+  def test_the_stylesheet_works_in_both_directions
+    rules = File.readlines(File.join(ROOT, "_sass/flow.scss"), chomp: true)
+    sided = /(^|[\s-])(left|right)\s*:|(float|text-align):\s*(left|right)/
+
+    assert_empty rules.grep(sided).grep_v(/--bulma-/)
   end
 
   def test_the_sites_own_texts_win_in_their_language_only

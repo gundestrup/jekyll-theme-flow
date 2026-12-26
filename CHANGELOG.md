@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- **The theme's own texts in Arabic, Simplified Chinese and Hindi.** Set `lang` to
+  `ar`, `zh` or `hi`. `flow.labels` and `flow.archive` still win.
+- **Right-to-left pages.** Pages in Arabic, Hebrew, Persian and Urdu get `dir="rtl"`
+  and a mirrored layout. With the LCARS skin only the content is right-to-left.
+
+### Changed
+
+- Sites and pages with `lang` set to `ar`, `zh` or `hi` get translated texts instead of
+  the site language's or English ones.
+
 ## [0.10.0] - 2026-12-25
 
 ### Added
