@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-26
+
 ### Fixed
 
 - **The closed side menu no longer covers the page from 769 to 1023 px.** In the
