@@ -110,10 +110,18 @@ svg.icon {
   vertical-align: -0.125em;
 }
 
-// Search slot — desktop top bar in sidebar shells, navbar-end in topnav
+// Top bar — desktop top bar in sidebar shells, navbar-end in topnav;
+// the search slot grows, custom markup and aux links sit right.
 .flow-topbar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
   padding: 0.75rem 1.5rem;
   border-bottom: 1px solid var(--bulma-border);
+
+  .flow-search {
+    flex: 1 1 auto;
+  }
 }
 
 .flow-search {
@@ -277,17 +285,6 @@ svg.icon {
 
 .skip-to-main:focus {
   top: 0.5rem;
-}
-
-// Top bar — search slot grows, custom markup and aux links sit right.
-.flow-topbar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  .flow-search {
-    flex: 1 1 auto;
-  }
 }
 
 .flow-aux-links {
